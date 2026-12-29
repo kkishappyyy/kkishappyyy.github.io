@@ -2,8 +2,8 @@
 title: "2026 半导体物理期末回忆卷"
 published: 2026-11-08
 description: "2026年秋学期电子信息工程专业《半导体物理》（任娜/兰东辰）期末画图题、计算题回忆与往年卷整理。"
-tags: [半导体物理, 电信, 电子信息工程, 任娜, 兰东辰, 回忆卷]
-category: 课程与考试
+tags: [电信专业课, 半导体物理, 任娜, 兰东辰]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6692555 -->

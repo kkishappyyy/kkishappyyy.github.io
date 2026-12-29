@@ -2,8 +2,8 @@
 title: "25-26春夏 生命科学导论(H)一点心得和资料分享"
 published: 2026-06-27
 description: "25-26春夏学期《生命科学导论(H)》期末复习心得、NotebookLM 复习法与名词解释/课件整理资料分享。"
-tags: [生命科学导论H, 生科导, 通识课程, 资料分享]
-category: 通识课程
+tags: [通识选修, 资料分享, 生命科学导论H]
+category: 课程心得
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6555506 -->

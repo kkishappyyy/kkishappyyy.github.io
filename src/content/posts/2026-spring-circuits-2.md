@@ -2,8 +2,8 @@
 title: "25-26春夏 电路与电子技术II 微回忆卷"
 published: 2026-06-29
 description: "25-26春夏学期《电路与电子技术II》（模电）期末微回忆卷与宝藏资源楼推荐。"
-tags: [电路与电子技术II, 模电, 回忆卷, 电信, 电院]
-category: 课程与考试
+tags: [电信专业课, 电路与电子技术II, 模电]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6558090 -->

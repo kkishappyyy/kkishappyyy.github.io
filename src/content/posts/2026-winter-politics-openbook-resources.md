@@ -2,8 +2,8 @@
 title: "军理/德法/史纲开卷资源参考"
 published: 2026-01-05
 description: "军事理论、思想道德与法治、中国近现代史纲要开卷复习提纲与实用资源汇总。"
-tags: [军事理论, 思想道德与法治, 中国近现代史纲要, 开卷资料, 提纲]
-category: 思政与通识
+tags: [思政军体, 开卷资料, 军事理论, 德法, 史纲]
+category: 笔记与资料
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6393825 -->

@@ -2,8 +2,8 @@
 title: "25-26春夏 电信大二下补天笔记分享"
 published: 2026-07-31
 description: "电信大二下学期工磁、模电、信号、微处理器四门专业课个人手写复习笔记 PDF 打包分享。"
-tags: [电信, 电子信息工程, 工磁, 模电, 信号, 微处理器, 学习笔记]
-category: 学习笔记
+tags: [电信专业课, 手写笔记, 工磁, 模电, 信号, 微处理器原理及应用]
+category: 笔记与资料
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6586774 -->

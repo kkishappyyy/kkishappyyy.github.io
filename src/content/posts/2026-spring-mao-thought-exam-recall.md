@@ -2,8 +2,8 @@
 title: "25-26春夏 毛概大题回忆卷"
 published: 2026-07-01
 description: "2025-2026春夏学期《毛泽东思想和中国特色社会主义理论体系概论》（毛概）期末简答、辨析与材料大题回忆。"
-tags: [毛概, 毛概H, 回忆卷]
-category: 思政与通识
+tags: [思政军体, 毛概]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6561433 -->

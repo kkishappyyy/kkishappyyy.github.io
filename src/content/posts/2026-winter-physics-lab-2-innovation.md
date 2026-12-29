@@ -2,8 +2,8 @@
 title: "物理学实验II 科创项目碎碎念"
 published: 2026-01-24
 description: "普通物理学实验II 科创项目（密立根油滴实验辅助自动化）评分标准、项目推进全过程与选课建议。"
-tags: [普通物理学实验II, 物理学实验, 科创项目, 课程攻略]
-category: 课程与考试
+tags: [通识必修, 科创项目, 物理学实验II]
+category: 实验课资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6413688 -->

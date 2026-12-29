@@ -2,8 +2,8 @@
 title: "2026年秋 电信 电力电子技术Ⅰ回忆卷"
 published: 2026-11-15
 description: "2026年秋学期电信专业《电力电子技术Ⅰ》期末回忆卷、考试感受与历年回忆卷整理。"
-tags: [电力电子技术, 课程攻略, 回忆卷, 电信]
-category: 课程与考试
+tags: [电信专业课, 电力电子技术I, 石健将]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6702480 -->

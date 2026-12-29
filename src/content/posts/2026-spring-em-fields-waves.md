@@ -2,8 +2,8 @@
 title: "25-26春夏 工程电磁场与波回忆卷"
 published: 2026-06-27
 description: "2025-2026春夏学期《工程电磁场与波》（工磁）期末考试逐题回忆与复习感受。"
-tags: [工程电磁场与波, 工磁, 回忆卷, 电信, 电院]
-category: 课程与考试
+tags: [电信专业课, 工程电磁场与波, 工磁]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6555107 -->

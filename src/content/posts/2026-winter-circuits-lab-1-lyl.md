@@ -2,8 +2,8 @@
 title: "2025-2026秋冬 电路与电子技术实验I（2.0学分）李玉玲（lyl）老师班心得分享"
 published: 2026-01-17
 description: "25-26秋冬学期李玉玲老师班《电路与电子技术实验I》分数构成、期末实验考体验、实验报告与 LaTeX 撰写心得。"
-tags: [电路与电子技术实验I, 数电实验, 李玉玲, 课程攻略, 电气]
-category: 课程与考试
+tags: [电信专业课, 课程心得, 电路与电子技术实验I, 李玉玲]
+category: 实验课资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6407798 -->

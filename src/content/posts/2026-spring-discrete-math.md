@@ -2,8 +2,8 @@
 title: "26春 电院 杨永恒 离散数学 期末回忆卷/少量心得/资源整理"
 published: 2026-04-26
 description: "26春电气工程学院杨永恒老师《离散数学》半开卷复习资料推荐、期末回忆卷逐题梳理与历年卷资源索引。"
-tags: [离散数学, 杨永恒, 电院, 回忆卷, 课程攻略]
-category: 课程与考试
+tags: [电信专业课, 离散数学, 杨永恒]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6489275 -->

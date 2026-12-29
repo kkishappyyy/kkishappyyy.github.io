@@ -2,8 +2,8 @@
 title: "马原大题回忆"
 published: 2026-01-08
 description: "25-26秋冬学期《马克思主义基本原理》期末论述大题回忆与复习参考。"
-tags: [马克思主义原理, 马原, 马原H, 回忆卷]
-category: 思政与通识
+tags: [思政军体, 马克思主义原理, 马原]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6398132 -->

@@ -2,8 +2,8 @@
 title: "25-26春夏 微处理器原理及应用 回忆卷"
 published: 2026-07-04
 description: "2025-2026春夏学期《微处理器原理及应用》期末简答、程序与8031拓展大题回忆及稀缺资源汇总。"
-tags: [微处理器原理及应用, 51单片机, 回忆卷, 电信, 电院]
-category: 课程与考试
+tags: [电信专业课, 微处理器原理及应用, 51单片机]
+category: 回忆卷资源
 draft: false
 ---
 <!-- cc98_source: https://www.cc98.org/topic/6565822 -->
