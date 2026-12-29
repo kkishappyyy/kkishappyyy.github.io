@@ -150,3 +150,112 @@
     }
   }
 }
+
+/* Fallback theme colors for older mobile WebViews / browsers that do not support oklch() */
+@supports not (color: oklch(0.70 0.14 225)) {
+    html:root {
+        --hue-hsl: calc(var(--hue, 225) - 20);
+        --primary: hsl(var(--hue-hsl), 78%, 55%);
+        --page-bg: hsl(var(--hue-hsl), 30%, 96%);
+        --card-bg: #ffffff;
+        --btn-content: hsl(var(--hue-hsl), 55%, 42%);
+        --btn-regular-bg: hsl(var(--hue-hsl), 45%, 94%);
+        --btn-regular-bg-hover: hsl(var(--hue-hsl), 52%, 89%);
+        --btn-regular-bg-active: hsl(var(--hue-hsl), 58%, 83%);
+        --btn-plain-bg-hover: hsl(var(--hue-hsl), 45%, 94%);
+        --btn-plain-bg-active: hsl(var(--hue-hsl), 35%, 97%);
+        --btn-card-bg-hover: hsl(var(--hue-hsl), 28%, 97%);
+        --btn-card-bg-active: hsl(var(--hue-hsl), 40%, 90%);
+        --deep-text: hsl(var(--hue-hsl), 22%, 20%);
+        --title-active: hsl(var(--hue-hsl), 65%, 48%);
+        --selection-bg: hsl(var(--hue-hsl), 60%, 88%);
+        --codeblock-selection: hsl(var(--hue-hsl), 35%, 36%);
+        --codeblock-bg: hsl(var(--hue-hsl), 18%, 14%);
+        --codeblock-topbar-bg: hsl(var(--hue-hsl), 16%, 24%);
+        --link-underline: hsl(var(--hue-hsl), 55%, 90%);
+        --link-hover: hsl(var(--hue-hsl), 45%, 94%);
+        --link-active: hsl(var(--hue-hsl), 55%, 88%);
+        --float-panel-bg: #ffffff;
+        --color-selection-bar: linear-gradient(
+            to right,
+            hsl(340, 72%, 72%),
+            hsl(10, 72%, 72%),
+            hsl(40, 72%, 72%),
+            hsl(70, 72%, 72%),
+            hsl(100, 72%, 72%),
+            hsl(130, 72%, 72%),
+            hsl(160, 72%, 72%),
+            hsl(190, 72%, 72%),
+            hsl(220, 72%, 72%),
+            hsl(250, 72%, 72%),
+            hsl(280, 72%, 72%),
+            hsl(310, 72%, 72%),
+            hsl(340, 72%, 72%)
+        );
+        --admonitions-color-tip: hsl(165, 65%, 46%);
+        --admonitions-color-note: hsl(220, 75%, 56%);
+        --admonitions-color-important: hsl(285, 65%, 58%);
+        --admonitions-color-warning: hsl(38, 82%, 52%);
+        --admonitions-color-caution: hsl(8, 76%, 54%);
+        --toc-badge-bg: hsl(var(--hue-hsl), 55%, 88%);
+        --toc-btn-hover: hsl(var(--hue-hsl), 30%, 92%);
+        --toc-btn-active: hsl(var(--hue-hsl), 32%, 89%);
+        --toc-item-active: hsl(var(--hue-hsl), 70%, 56%);
+    }
+
+    html:root.dark {
+        --primary: hsl(var(--hue-hsl), 82%, 65%);
+        --page-bg: hsl(var(--hue-hsl), 16%, 12%);
+        --card-bg: hsl(var(--hue-hsl), 14%, 17%);
+        --btn-content: hsl(var(--hue-hsl), 62%, 70%);
+        --btn-regular-bg: hsl(var(--hue-hsl), 22%, 25%);
+        --btn-regular-bg-hover: hsl(var(--hue-hsl), 24%, 30%);
+        --btn-regular-bg-active: hsl(var(--hue-hsl), 26%, 35%);
+        --btn-plain-bg-hover: hsl(var(--hue-hsl), 22%, 23%);
+        --btn-plain-bg-active: hsl(var(--hue-hsl), 18%, 20%);
+        --btn-card-bg-hover: hsl(var(--hue-hsl), 20%, 23%);
+        --btn-card-bg-active: hsl(var(--hue-hsl), 22%, 28%);
+        --selection-bg: hsl(var(--hue-hsl), 35%, 35%);
+        --codeblock-bg: hsl(var(--hue-hsl), 16%, 13%);
+        --codeblock-topbar-bg: hsl(var(--hue-hsl), 16%, 9%);
+        --link-underline: hsl(var(--hue-hsl), 35%, 35%);
+        --link-hover: hsl(var(--hue-hsl), 35%, 35%);
+        --link-active: hsl(var(--hue-hsl), 32%, 30%);
+        --float-panel-bg: hsl(var(--hue-hsl), 16%, 15%);
+        --color-selection-bar: linear-gradient(
+            to right,
+            hsl(340, 62%, 60%),
+            hsl(10, 62%, 60%),
+            hsl(40, 62%, 60%),
+            hsl(70, 62%, 60%),
+            hsl(100, 62%, 60%),
+            hsl(130, 62%, 60%),
+            hsl(160, 62%, 60%),
+            hsl(190, 62%, 60%),
+            hsl(220, 62%, 60%),
+            hsl(250, 62%, 60%),
+            hsl(280, 62%, 60%),
+            hsl(310, 62%, 60%),
+            hsl(340, 62%, 60%)
+        );
+        --admonitions-color-tip: hsl(165, 65%, 56%);
+        --admonitions-color-note: hsl(220, 78%, 66%);
+        --admonitions-color-important: hsl(285, 68%, 68%);
+        --admonitions-color-warning: hsl(38, 82%, 62%);
+        --admonitions-color-caution: hsl(8, 76%, 62%);
+        --toc-badge-bg: var(--btn-regular-bg);
+        --toc-btn-hover: hsl(var(--hue-hsl), 18%, 18%);
+        --toc-btn-active: hsl(var(--hue-hsl), 18%, 21%);
+        --toc-item-active: hsl(var(--hue-hsl), 35%, 32%);
+    }
+
+    .btn-regular-dark {
+        background-color: hsl(var(--hue-hsl), 10%, 38%);
+    }
+    html.dark .btn-regular-dark {
+        background-color: hsl(var(--hue-hsl), 15%, 24%);
+    }
+    .btn-regular-dark.success {
+        background-color: var(--primary);
+    }
+}
