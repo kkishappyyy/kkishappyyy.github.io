@@ -43,6 +43,9 @@ export const navBarConfig: NavBarConfig = {
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
+		
+{ name: "抽卡模拟器", url: "/gacha/" },
+
 		{
 			name: "GitHub",
 			url: "https://github.com/kkishappyyy", // Internal links should not include the base path, as it is automatically added
