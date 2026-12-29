@@ -1,38 +1,514 @@
 ---
 import MainGridLayout from "../layouts/MainGridLayout.astro";
 ---
+
 <MainGridLayout title="抽卡模拟器" description="我自己做的一个简易模拟 CC98 抽卡器">
   <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
-    <div class="card-base z-10 px-6 md:px-9 py-6 relative w-full">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
-        <div>
-          <h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-1">
-            简易模拟 CC98 抽卡器
-          </h1>
-          <p class="text-sm text-black/65 dark:text-white/65">
-            这是我自己做的一个简易模拟 CC98 抽卡器，内置 4,210 张原卡池与原站爆率，点下方即可随手抽一发十连（原卡图与原版音效需校网/VPN，离线自动切换文字卡面与合成音效）。
+    <div id="gacha-mini-root" class="card-base z-10 px-5 sm:px-8 py-6 relative w-full">
+      <!-- 顶部简洁介绍 -->
+      <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1.5">
+            <h1 class="text-xl sm:text-2xl font-bold text-black/90 dark:text-white/90">
+              简易模拟 CC98 抽卡器
+            </h1>
+            <span class="gacha-pill">4,210 张原卡池 · 保底 SR</span>
+          </div>
+          <p class="text-sm text-black/60 dark:text-white/60 leading-relaxed">
+            我自己做的一个简易模拟 CC98 抽卡器，可无限免费抽取（原卡图与原版音效需校网/VPN，离线自动切换文字卡面与合成音效）。
+          </p>
+          <p class="text-xs text-black/45 dark:text-white/45 mt-1 break-all">
+            完整独立版导向网址：<a
+              href="/cc98-card-sim.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-[var(--primary)] hover:underline font-medium"
+            >https://kkishappyyy.github.io/cc98-card-sim.html</a>
           </p>
         </div>
-        <a
-          href="/cc98-card-sim.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn-regular px-4 py-2 rounded-lg text-sm font-medium shrink-0"
-        >
-          ↗ 独立全屏打开
-        </a>
       </div>
-      <div class="text-xs text-black/50 dark:text-white/50 mb-4 break-all">
-        导向网址：<a href="/cc98-card-sim.html" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] hover:underline">https://kkishappyyy.github.io/cc98-card-sim.html</a>
+
+      <!-- 极简操作栏 -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="gacha-draw-btn" type="button" class="gacha-primary-btn" disabled>
+            <span>🎲 抽一发十连</span>
+            <span class="gacha-sub-tag">11连保底SR</span>
+          </button>
+          <button id="gacha-flip-all-btn" type="button" class="btn-regular h-10 px-4 rounded-xl text-sm font-medium disabled:opacity-45 disabled:pointer-events-none" disabled>
+            ✨ 全部翻开
+          </button>
+          <button id="gacha-sound-btn" type="button" class="btn-regular h-10 px-3.5 rounded-xl text-sm font-medium">
+            🔊 音效开
+          </button>
+        </div>
+        <div id="gacha-session-stats" class="text-xs text-black/50 dark:text-white/50 tabular-nums">
+          正在载入卡池…
+        </div>
       </div>
-      <div class="w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#0b1120]">
-        <iframe
-          src="/cc98-card-sim.html"
-          title="简易模拟 CC98 抽卡器"
-          class="w-full border-0 block"
-          style="height: 820px;"
-        ></iframe>
+
+      <!-- 抽卡展示舞台 -->
+      <div id="gacha-stage" class="gacha-stage">
+        <div class="gacha-empty">
+          <div class="text-3xl mb-2">🐧</div>
+          <div class="text-sm font-medium text-black/70 dark:text-white/70">
+            点击上方「抽一发十连」，随手测测今天的手气
+          </div>
+          <div class="text-xs text-black/45 dark:text-white/45 mt-1">
+            N 53.49% · R 30.00% · SR 15.00% · SSR 1.50% · Mystery 0.01%
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部当前卡牌极简提示 -->
+      <div id="gacha-card-caption" class="mt-3 min-h-[20px] text-xs text-center text-black/55 dark:text-white/55">
       </div>
     </div>
   </div>
 </MainGridLayout>
+
+<style is:global>
+  .gacha-pill {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.55rem;
+    border-radius: 999px;
+    background: var(--btn-regular-bg);
+    color: var(--primary);
+  }
+
+  .gacha-primary-btn {
+    height: 2.5rem;
+    padding: 0 1.1rem;
+    border-radius: 0.75rem;
+    border: none;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    transition: transform 0.14s ease, filter 0.15s ease, opacity 0.15s ease;
+  }
+
+  .gacha-primary-btn:hover:not(:disabled) {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+  }
+
+  .gacha-primary-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .gacha-primary-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .gacha-sub-tag {
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.22);
+  }
+
+  .gacha-stage {
+    min-height: 360px;
+    border-radius: 1rem;
+    padding: 1.25rem 0.9rem;
+    background: rgba(0, 0, 0, 0.02);
+    border: 1px dashed rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  html.dark .gacha-stage {
+    background: rgba(255, 255, 255, 0.025);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .gacha-empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
+  }
+
+  .gacha-cards-grid {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .gacha-slot {
+    perspective: 1000px;
+    width: 118px;
+    aspect-ratio: 2 / 3;
+    flex: 0 0 auto;
+  }
+
+  @media (max-width: 640px) {
+    .gacha-cards-grid {
+      gap: 8px;
+    }
+    .gacha-slot {
+      width: 92px;
+    }
+  }
+
+  .gacha-flipper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    cursor: pointer;
+  }
+
+  .gacha-flipper.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .gacha-flipper.flipped:hover {
+    transform: rotateY(180deg) translateY(-4px) scale(1.02);
+  }
+
+  .gacha-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .gacha-back {
+    background: linear-gradient(155deg, color-mix(in oklch, var(--primary) 16%, white), color-mix(in oklch, var(--primary) 6%, white));
+    border: 1px solid color-mix(in oklch, var(--primary) 26%, transparent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  html.dark .gacha-back {
+    background: linear-gradient(155deg, color-mix(in oklch, var(--primary) 22%, #1e293b), #172033);
+    border-color: color-mix(in oklch, var(--primary) 38%, transparent);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
+  }
+
+  .gacha-back.glow-SR {
+    border-color: rgba(56, 189, 248, 0.8);
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+  }
+
+  .gacha-back.glow-SSR {
+    border-color: rgba(245, 158, 11, 0.9);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.48);
+  }
+
+  .gacha-back.glow-Mystery {
+    border-color: rgba(192, 132, 252, 0.95);
+    box-shadow: 0 0 22px rgba(192, 132, 252, 0.58);
+  }
+
+  .gacha-back-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--primary);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.65);
+  }
+
+  html.dark .gacha-back-badge {
+    background: rgba(15, 23, 42, 0.55);
+  }
+
+  .gacha-front {
+    transform: rotateY(180deg);
+    background: transparent;
+  }
+
+  .gacha-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    border-radius: 10px;
+  }
+
+  .gacha-fallback {
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    background: var(--card-bg);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 10px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+  }
+
+  html.dark .gacha-fallback {
+    border-color: rgba(255, 255, 255, 0.14);
+  }
+
+  .gacha-fallback-name {
+    font-size: 0.72rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: rgba(0, 0, 0, 0.85);
+    word-break: break-word;
+  }
+
+  html.dark .gacha-fallback-name {
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  .gacha-fallback-code {
+    font-size: 0.64rem;
+    opacity: 0.55;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  .gacha-rarity-tag {
+    font-size: 0.64rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 5px;
+  }
+
+  .gacha-rarity-tag.N { background: rgba(148, 163, 184, 0.2); color: #64748b; }
+  .gacha-rarity-tag.R { background: rgba(16, 185, 129, 0.16); color: #059669; }
+  .gacha-rarity-tag.SR { background: rgba(14, 165, 233, 0.16); color: #0284c7; }
+  .gacha-rarity-tag.SSR { background: rgba(245, 158, 11, 0.2); color: #d97706; }
+  .gacha-rarity-tag.Mystery { background: rgba(168, 85, 247, 0.2); color: #9333ea; }
+  .gacha-rarity-tag.Activity { background: rgba(244, 63, 94, 0.18); color: #e11d48; }
+
+  html.dark .gacha-rarity-tag.N { color: #cbd5e1; }
+  html.dark .gacha-rarity-tag.R { color: #34d399; }
+  html.dark .gacha-rarity-tag.SR { color: #38bdf8; }
+  html.dark .gacha-rarity-tag.SSR { color: #fbbf24; }
+  html.dark .gacha-rarity-tag.Mystery { color: #c084fc; }
+  html.dark .gacha-rarity-tag.Activity { color: #fb7185; }
+
+  .gacha-front.rarity-N { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+  .gacha-front.rarity-R { box-shadow: 0 4px 14px rgba(16, 185, 129, 0.22); }
+  .gacha-front.rarity-SR { box-shadow: 0 4px 16px rgba(14, 165, 233, 0.34); }
+  .gacha-front.rarity-SSR { box-shadow: 0 0 18px rgba(245, 158, 11, 0.52), 0 6px 18px rgba(0, 0, 0, 0.18); }
+  .gacha-front.rarity-Mystery { box-shadow: 0 0 22px rgba(168, 85, 247, 0.62), 0 6px 20px rgba(0, 0, 0, 0.22); }
+  .gacha-front.rarity-Activity { box-shadow: 0 0 18px rgba(244, 63, 94, 0.45); }
+</style>
+
+<script is:inline data-swup-reload-script>
+(function () {
+  function loadScriptOnce(src) {
+    return new Promise((resolve, reject) => {
+      const existing = document.querySelector(`script[data-gacha-src="${src}"]`);
+      if (existing && existing.dataset.loaded === '1') {
+        resolve();
+        return;
+      }
+      const s = document.createElement('script');
+      s.src = src;
+      s.dataset.gachaSrc = src;
+      s.onload = () => {
+        s.dataset.loaded = '1';
+        resolve();
+      };
+      s.onerror = () => reject(new Error('Failed to load ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
+  function ensureCore() {
+    if (window.GameEngine && window.SoundFX && window.GameData) {
+      return Promise.resolve();
+    }
+    if (!window.__gachaCorePromise) {
+      window.__gachaCorePromise = loadScriptOnce('/gacha-data.js')
+        .then(() => loadScriptOnce('/gacha-pool.js'))
+        .then(() => loadScriptOnce('/gacha-audio.js'))
+        .then(() => loadScriptOnce('/gacha-engine.js'));
+    }
+    return window.__gachaCorePromise;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  const PRIORITY = { Mystery: 5, Activity: 4, SSR: 3, SR: 2, R: 1, N: 0 };
+
+  function initGachaMini() {
+    const root = document.getElementById('gacha-mini-root');
+    if (!root || root.dataset.bound === '1') return;
+    root.dataset.bound = '1';
+
+    const drawBtn = document.getElementById('gacha-draw-btn');
+    const flipAllBtn = document.getElementById('gacha-flip-all-btn');
+    const soundBtn = document.getElementById('gacha-sound-btn');
+    const stageEl = document.getElementById('gacha-stage');
+    const statsEl = document.getElementById('gacha-session-stats');
+    const captionEl = document.getElementById('gacha-card-caption');
+
+    const session = { packs: 0, ssr: 0, mystery: 0 };
+    let currentBatch = [];
+
+    function updateStats() {
+      statsEl.textContent = `本次已抽 ${session.packs} 连 · SSR ${session.ssr} · Mystery ${session.mystery}`;
+    }
+
+    function updateSoundBtn() {
+      const on = window.SoundFX ? window.SoundFX.enabled : true;
+      soundBtn.textContent = on ? '🔊 音效开' : '🔇 已静音';
+    }
+
+    function updateFlipBtn() {
+      const hasUnflipped = Boolean(stageEl.querySelector('.gacha-flipper:not(.flipped)'));
+      flipAllBtn.disabled = !hasUnflipped;
+    }
+
+    function renderBatch(results) {
+      currentBatch = results;
+      captionEl.textContent = '点击单张卡牌翻开，或点击「全部翻开」一次揭晓';
+      const html = results
+        .map(({ card }, idx) => {
+          const glow = ['SR', 'SSR', 'Mystery', 'Activity'].includes(card.rarity)
+            ? `glow-${card.rarity}`
+            : '';
+          const fallbackHtml = `
+            <div class="gacha-fallback ${card.imageUrl ? 'hidden' : ''}">
+              <span class="gacha-rarity-tag ${card.rarity}">${escapeHtml(card.rarity)}</span>
+              <span style="font-size:24px;">${card.glyph || '🎴'}</span>
+              <span class="gacha-fallback-name">${escapeHtml(card.name)}</span>
+              <span class="gacha-fallback-code">${escapeHtml(card.code)}</span>
+            </div>
+          `;
+          const imgHtml = card.imageUrl
+            ? `<img class="gacha-card-img" src="${escapeHtml(card.imageUrl)}" alt="${escapeHtml(card.name)}" title="${escapeHtml(card.code)} ${escapeHtml(card.name)} (${escapeHtml(card.rarity)})" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('hidden');this.nextElementSibling.classList.remove('hidden');" />`
+            : '';
+
+          return `
+            <div class="gacha-slot">
+              <div class="gacha-flipper" data-idx="${idx}">
+                <div class="gacha-face gacha-back ${glow}">
+                  <span style="font-size:20px;">🐧</span>
+                  <span class="gacha-back-badge">CC98</span>
+                  <span class="text-[10px] text-black/45 dark:text-white/45">点击翻开</span>
+                </div>
+                <div class="gacha-face gacha-front rarity-${escapeHtml(card.rarity)}">
+                  ${imgHtml}
+                  ${fallbackHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      stageEl.innerHTML = `<div class="gacha-cards-grid">${html}</div>`;
+      updateFlipBtn();
+    }
+
+    ensureCore()
+      .then(() => {
+        window.GameEngine.setMode('infinite');
+        drawBtn.disabled = false;
+        updateSoundBtn();
+        updateStats();
+      })
+      .catch(() => {
+        statsEl.textContent = '卡池载入失败，请刷新重试';
+      });
+
+    drawBtn.addEventListener('click', () => {
+      if (!window.GameEngine) return;
+      window.GameEngine.setMode('infinite');
+      const res = window.GameEngine.openPack('eleven_pity');
+      if (!res.ok) {
+        captionEl.textContent = res.error || '抽卡失败';
+        return;
+      }
+      if (window.SoundFX) window.SoundFX.playTear();
+      session.packs += 1;
+      for (const item of res.results) {
+        if (item.card.rarity === 'SSR') session.ssr += 1;
+        if (item.card.rarity === 'Mystery') session.mystery += 1;
+      }
+      updateStats();
+      renderBatch(res.results);
+    });
+
+    flipAllBtn.addEventListener('click', () => {
+      const unflipped = [...stageEl.querySelectorAll('.gacha-flipper:not(.flipped)')];
+      if (!unflipped.length) return;
+      let highest = 'N';
+      unflipped.forEach((el, i) => {
+        const item = currentBatch[Number(el.dataset.idx)];
+        if (item && (PRIORITY[item.card.rarity] || 0) > (PRIORITY[highest] || 0)) {
+          highest = item.card.rarity;
+        }
+        setTimeout(() => {
+          el.classList.add('flipped');
+          if (i === unflipped.length - 1) updateFlipBtn();
+        }, i * 35);
+      });
+      if (window.SoundFX) window.SoundFX.playFlip(highest);
+      const summary = currentBatch.reduce((acc, { card }) => {
+        acc[card.rarity] = (acc[card.rarity] || 0) + 1;
+        return acc;
+      }, {});
+      const parts = ['Mystery', 'SSR', 'SR', 'R', 'N']
+        .filter((r) => summary[r])
+        .map((r) => `${r} ×${summary[r]}`);
+      captionEl.textContent = `本发结果：${parts.join(' · ')}（点击任意卡牌可查看卡名与编号）`;
+    });
+
+    soundBtn.addEventListener('click', () => {
+      if (!window.SoundFX) return;
+      window.SoundFX.enabled = !window.SoundFX.enabled;
+      updateSoundBtn();
+    });
+
+    stageEl.addEventListener('click', (e) => {
+      const flipper = e.target.closest('.gacha-flipper');
+      if (!flipper) return;
+      const item = currentBatch[Number(flipper.dataset.idx)];
+      if (!item) return;
+      if (!flipper.classList.contains('flipped')) {
+        flipper.classList.add('flipped');
+        if (window.SoundFX) window.SoundFX.playFlip(item.card.rarity);
+        updateFlipBtn();
+      }
+      captionEl.textContent = `[${item.card.rarity}] ${item.card.name} · 编号 ${item.card.code}`;
+    });
+  }
+
+  initGachaMini();
+  if (window.swup && window.swup.hooks) {
+    window.swup.hooks.on('page:view', initGachaMini);
+  }
+  document.addEventListener('swup:enable', () => {
+    if (window.swup && window.swup.hooks) {
+      window.swup.hooks.on('page:view', initGachaMini);
+    }
+  });
+})();
+</script>
