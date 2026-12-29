@@ -1,0 +1,38 @@
+---
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+---
+<MainGridLayout title="抽卡模拟器" description="我自己做的一个简易模拟 CC98 抽卡器">
+  <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
+    <div class="card-base z-10 px-6 md:px-9 py-6 relative w-full">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div>
+          <h1 class="text-2xl font-bold text-black/90 dark:text-white/90 mb-1">
+            简易模拟 CC98 抽卡器
+          </h1>
+          <p class="text-sm text-black/65 dark:text-white/65">
+            这是我自己做的一个简易模拟 CC98 抽卡器，内置 4,210 张原卡池与原站爆率，点下方即可随手抽一发十连（原卡图与原版音效需校网/VPN，离线自动切换文字卡面与合成音效）。
+          </p>
+        </div>
+        <a
+          href="/cc98-card-sim.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-regular px-4 py-2 rounded-lg text-sm font-medium shrink-0"
+        >
+          ↗ 独立全屏打开
+        </a>
+      </div>
+      <div class="text-xs text-black/50 dark:text-white/50 mb-4 break-all">
+        导向网址：<a href="/cc98-card-sim.html" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] hover:underline">https://kkishappyyy.github.io/cc98-card-sim.html</a>
+      </div>
+      <div class="w-full rounded-xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#0b1120]">
+        <iframe
+          src="/cc98-card-sim.html"
+          title="简易模拟 CC98 抽卡器"
+          class="w-full border-0 block"
+          style="height: 820px;"
+        ></iframe>
+      </div>
+    </div>
+  </div>
+</MainGridLayout>
