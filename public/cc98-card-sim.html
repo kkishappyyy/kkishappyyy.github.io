@@ -1500,6 +1500,41 @@ button {
   }
 }
 
+/* 页脚免责声明与来源标注 */
+.site-footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 28px;
+  border-top: 1px solid var(--border);
+  background: rgba(8, 12, 20, 0.72);
+}
+
+.site-footer-inner {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-muted);
+}
+
+.site-footer-inner p {
+  margin: 4px 0;
+}
+
+.site-footer-inner strong {
+  color: #cbd5e1;
+}
+
+.site-footer-inner a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.site-footer-inner a:hover {
+  text-decoration: underline;
+}
+
 </style>
 </head>
 <body>
@@ -1737,6 +1772,19 @@ button {
       </div>
     </section>
   </main>
+
+  <!-- 页脚声明与来源署名 -->
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p>
+        <strong>关于与声明：</strong>本页面为非官方 CC98 抽卡前端模拟原型，本地模拟模式仅在浏览器运行，不消耗真实财富值、不修改原站账号数据。
+      </p>
+      <p>
+        原版抽卡规则、卡面图像及相关数据归
+        <a href="https://card.cc98.org" target="_blank" rel="noopener noreferrer">CC98 抽卡</a>（<a href="https://openid.cc98.org" target="_blank" rel="noopener noreferrer">CC98 登录中心</a>）及相关论坛用户/创作者所有；原版抽卡音效署名作者为 <strong>NoAsh</strong>。本页面仅限个人学习与校内小范围交流体验，请勿用于商业用途或向公网二次传播；如原站维护者或相关权利人要求，将及时移除相关资源引用。
+      </p>
+    </div>
+  </footer>
 
   <!-- 卡牌详情弹窗 -->
   <div class="modal-backdrop hidden" id="card-modal" role="dialog" aria-modal="true">
