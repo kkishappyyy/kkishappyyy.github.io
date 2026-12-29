@@ -197,7 +197,9 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
   }
 
   .gacha-back {
+    background: linear-gradient(155deg, var(--btn-regular-bg-hover), var(--btn-regular-bg));
     background: linear-gradient(155deg, color-mix(in oklch, var(--primary) 16%, white), color-mix(in oklch, var(--primary) 6%, white));
+    border: 1px solid var(--btn-regular-bg-active);
     border: 1px solid color-mix(in oklch, var(--primary) 26%, transparent);
     display: flex;
     flex-direction: column;
@@ -210,7 +212,9 @@ import MainGridLayout from "../layouts/MainGridLayout.astro";
   }
 
   html.dark .gacha-back {
+    background: linear-gradient(155deg, var(--btn-regular-bg-hover), #172033);
     background: linear-gradient(155deg, color-mix(in oklch, var(--primary) 22%, #1e293b), #172033);
+    border-color: var(--btn-regular-bg-active);
     border-color: color-mix(in oklch, var(--primary) 38%, transparent);
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.32);
   }
