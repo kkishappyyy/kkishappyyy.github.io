@@ -9,7 +9,7 @@ interface Props {
 
 const className = Astro.props.class;
 const style = Astro.props.style;
-const { summary, pricing, updatedAt } = usageData;
+const { summary, updatedAt } = usageData;
 
 function formatCompactTokens(n: number): string {
 	if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(2)} 亿`;
@@ -47,7 +47,7 @@ const shortDate = updatedAt.slice(5, 10);
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-black/45 dark:text-white/45">
-            <span>{pricing.modelLabel} · {shortDate}</span>
+            <span>分段模型定价 · {shortDate}</span>
             <span class="text-[var(--primary)] font-medium group-hover:translate-x-0.5 transition-transform">
                 查看详单 →
             </span>
