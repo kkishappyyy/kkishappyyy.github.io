@@ -1,0 +1,75 @@
+---
+/**
+ * 独立留言板页面
+ * 部署位置：src/pages/guestbook.astro
+ * 访问路径：/guestbook/
+ */
+import GiscusComments from "../components/GiscusComments.astro";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+---
+
+<MainGridLayout
+	title="留言板"
+	description="欢迎来串门！可以在这里打个招呼、反馈课程回忆卷勘误、提建议或互换友链。"
+>
+	<div class="flex flex-col gap-4 w-full">
+		<!-- 顶部欢迎卡片 -->
+		<div class="card-base px-6 sm:px-8 py-6 w-full onload-animation">
+			<div class="flex flex-wrap items-center gap-2.5 mb-2">
+				<h1 class="text-xl sm:text-2xl font-bold text-black/90 dark:text-white/90">
+					留言板
+				</h1>
+				<span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+					Guestbook
+				</span>
+			</div>
+
+			<p class="text-sm text-black/65 dark:text-white/65 leading-relaxed mb-5">
+				欢迎来小破站串门 👋 不管你是路过的朋友、同校的电信/工科同学，还是刚在抽卡模拟器里检验完欧气的 98 佬友，都欢迎在下面留一句话。
+			</p>
+
+			<!-- 留言主题指引 -->
+			<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+				<div class="rounded-xl p-3.5 bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.06] dark:border-white/[0.08]">
+					<div class="text-sm font-bold text-black/85 dark:text-white/90 mb-1">
+						📝 课程与笔记
+					</div>
+					<p class="text-xs text-black/55 dark:text-white/55 leading-relaxed">
+						回忆卷勘误、补充新学年考点、催更某门专业课资料或交流复习心得。
+					</p>
+				</div>
+
+				<div class="rounded-xl p-3.5 bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.06] dark:border-white/[0.08]">
+					<div class="text-sm font-bold text-black/85 dark:text-white/90 mb-1">
+						🛠️ 站点与小玩具
+					</div>
+					<p class="text-xs text-black/55 dark:text-white/55 leading-relaxed">
+						抽卡模拟器、AI 账单的 Bug 反馈，或者想看我再折腾点什么好玩的小工具。
+					</p>
+				</div>
+
+				<div class="rounded-xl p-3.5 bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.06] dark:border-white/[0.08]">
+					<div class="text-sm font-bold text-black/85 dark:text-white/90 mb-1">
+						🤝 打招呼 / 友链
+					</div>
+					<p class="text-xs text-black/55 dark:text-white/55 leading-relaxed">
+						顺手留个足迹，想互换友链也可以贴上你的站点名称、网址、简介与头像链接。
+					</p>
+				</div>
+			</div>
+
+			<p class="text-xs text-black/45 dark:text-white/45 leading-relaxed">
+				说明：留言托管在 GitHub Discussions，支持 Markdown、代码块与表情回应；登录 GitHub 账号即可直接发表。
+			</p>
+		</div>
+
+		<!-- Giscus 独立留言串（固定映射到 guestbook） -->
+		<GiscusComments
+			title="全部留言"
+			subtitle="畅所欲言，支持 Markdown、代码块与表情回应"
+			mapping="specific"
+			term="guestbook"
+			inputPosition="top"
+		/>
+	</div>
+</MainGridLayout>
