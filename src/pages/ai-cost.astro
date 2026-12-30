@@ -1,0 +1,211 @@
+---
+import usageData from "../antigravity-usage.json";
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+
+const { summary, pricing, daily, updatedAt } = usageData;
+
+function formatCompactTokens(n: number): string {
+	if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(2)} 亿`;
+	if (n >= 10_000) return `${(n / 10_000).toFixed(1)} 万`;
+	return n.toLocaleString("en-US");
+}
+
+function formatMTokens(n: number): string {
+	if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M`;
+	if (n >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+	return String(n);
+}
+
+const maxDailyUsd = Math.max(...daily.map((d) => d.costUsd), 0.01);
+const peakDay = daily.reduce((best, cur) => (cur.costUsd > best.costUsd ? cur : best), daily[0]);
+const dailyDesc = [...daily].reverse();
+
+const totalPartsUsd = summary.inputUsd + summary.cacheUsd + summary.outputUsd || 1;
+const inputPct = ((summary.inputUsd / totalPartsUsd) * 100).toFixed(1);
+const outputPct = ((summary.outputUsd / totalPartsUsd) * 100).toFixed(1);
+const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
+---
+
+<MainGridLayout title="Antigravity AI 账单" description="个人 Antigravity 全量 Token 消耗与等价费用统计">
+    <div class="flex flex-col gap-4 w-full">
+        <!-- 主看板卡片 -->
+        <div class="card-base px-6 sm:px-8 py-6 w-full">
+            <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                <h1 class="text-xl sm:text-2xl font-bold text-black/90 dark:text-white/90">
+                    Antigravity 额度消耗账单
+                </h1>
+                <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+                    按 {pricing.modelLabel} 定价换算
+                </span>
+            </div>
+            <p class="text-sm text-black/55 dark:text-white/55 mb-5">
+                统计周期 {summary.firstDate} ~ {summary.lastDate} · 共 {summary.activeDays} 个活跃日 · {summary.sessions} 次对话 · {summary.steps.toLocaleString("en-US")} 轮调用 · 更新于 {updatedAt}
+            </p>
+
+            <!-- 4 项核心指标 -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <div class="rounded-xl p-4 bg-[var(--btn-regular-bg)]">
+                    <div class="text-xs text-black/55 dark:text-white/55 mb-1">等价 API 总费用</div>
+                    <div class="text-2xl font-bold text-[var(--primary)] tabular-nums">
+                        ${summary.totalUsd.toFixed(2)}
+                    </div>
+                    <div class="text-xs text-black/50 dark:text-white/50 mt-1 tabular-nums">
+                        ≈ ¥{summary.totalCny.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                    </div>
+                </div>
+
+                <div class="rounded-xl p-4 bg-black/[0.03] dark:bg-white/[0.04]">
+                    <div class="text-xs text-black/55 dark:text-white/55 mb-1">累计总 Token</div>
+                    <div class="text-2xl font-bold text-black/85 dark:text-white/90 tabular-nums">
+                        {formatCompactTokens(summary.totalTokens)}
+                    </div>
+                    <div class="text-xs text-black/45 dark:text-white/45 mt-1 tabular-nums">
+                        {summary.totalTokens.toLocaleString("en-US")}
+                    </div>
+                </div>
+
+                <div class="rounded-xl p-4 bg-black/[0.03] dark:bg-white/[0.04]">
+                    <div class="text-xs text-black/55 dark:text-white/55 mb-1">缓存命中率</div>
+                    <div class="text-2xl font-bold text-black/85 dark:text-white/90 tabular-nums">
+                        {summary.cacheHitRate.toFixed(2)}%
+                    </div>
+                    <div class="text-xs text-black/45 dark:text-white/45 mt-1 tabular-nums">
+                        命中 {formatCompactTokens(summary.cacheReadTokens)}
+                    </div>
+                </div>
+
+                <div class="rounded-xl p-4 bg-black/[0.03] dark:bg-white/[0.04]">
+                    <div class="text-xs text-black/55 dark:text-white/55 mb-1">缓存累计省下</div>
+                    <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                        ${summary.cacheSavedUsd.toFixed(2)}
+                    </div>
+                    <div class="text-xs text-black/45 dark:text-white/45 mt-1 tabular-nums">
+                        无缓存原价 ${summary.withoutCacheUsd.toFixed(2)}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 费用构成条 -->
+            <div class="mb-7">
+                <div class="flex items-center justify-between text-xs font-semibold text-black/70 dark:text-white/70 mb-2">
+                    <span>费用构成明细</span>
+                    <span class="font-normal text-black/45 dark:text-white/45">
+                        输入 ${pricing.inputPerM}/M · 缓存 ${pricing.cacheReadPerM}/M · 输出 ${pricing.outputPerM}/M
+                    </span>
+                </div>
+                <div class="w-full h-3 rounded-full overflow-hidden flex bg-black/5 dark:bg-white/10 mb-3">
+                    <div
+                        style={`width: ${inputPct}%; background: var(--primary);`}
+                        title={`未缓存输入: $${summary.inputUsd.toFixed(2)} (${inputPct}%)`}
+                    ></div>
+                    <div
+                        style={`width: ${outputPct}%; background: #f59e0b;`}
+                        title={`输出含思考: $${summary.outputUsd.toFixed(2)} (${outputPct}%)`}
+                    ></div>
+                    <div
+                        style={`width: ${cachePct}%; background: #10b981;`}
+                        title={`缓存命中: $${summary.cacheUsd.toFixed(2)} (${cachePct}%)`}
+                    ></div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                    <div class="flex items-center justify-between rounded-lg px-3 py-2 bg-black/[0.025] dark:bg-white/[0.03]">
+                        <span class="flex items-center gap-2 text-black/70 dark:text-white/70">
+                            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: var(--primary);"></span>
+                            未缓存输入 ({formatMTokens(summary.inputTokens)})
+                        </span>
+                        <span class="font-semibold text-black/85 dark:text-white/90 tabular-nums">${summary.inputUsd.toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center justify-between rounded-lg px-3 py-2 bg-black/[0.025] dark:bg-white/[0.03]">
+                        <span class="flex items-center gap-2 text-black/70 dark:text-white/70">
+                            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #f59e0b;"></span>
+                            输出含思考 ({formatMTokens(summary.outputTokens)})
+                        </span>
+                        <span class="font-semibold text-black/85 dark:text-white/90 tabular-nums">${summary.outputUsd.toFixed(2)}</span>
+                    </div>
+                    <div class="flex items-center justify-between rounded-lg px-3 py-2 bg-black/[0.025] dark:bg-white/[0.03]">
+                        <span class="flex items-center gap-2 text-black/70 dark:text-white/70">
+                            <span class="w-2.5 h-2.5 rounded-full inline-block" style="background: #10b981;"></span>
+                            缓存命中 ({formatMTokens(summary.cacheReadTokens)})
+                        </span>
+                        <span class="font-semibold text-black/85 dark:text-white/90 tabular-nums">${summary.cacheUsd.toFixed(2)}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 每日等价消耗柱状图 -->
+            <div class="mb-7">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h2 class="text-base font-bold text-black/85 dark:text-white/90">每日消耗趋势</h2>
+                    {peakDay && (
+                        <span class="text-xs text-black/50 dark:text-white/50 tabular-nums">
+                            峰值日：{peakDay.date}（${peakDay.costUsd.toFixed(2)} · {formatMTokens(peakDay.totalTokens)} tokens）
+                        </span>
+                    )}
+                </div>
+                <div class="rounded-xl p-4 bg-black/[0.02] dark:bg-white/[0.03] border border-black/[0.06] dark:border-white/[0.08] overflow-x-auto">
+                    <div class="flex items-end gap-1.5 sm:gap-2 min-w-[660px]" style="height: 168px;">
+                        {daily.map((d) => {
+                            const barPx = Math.max(5, Math.round((d.costUsd / maxDailyUsd) * 118));
+                            const isPeak = peakDay && d.date === peakDay.date;
+                            return (
+                                <div
+                                    class="flex-1 flex flex-col items-center justify-end h-full group min-w-[18px]"
+                                    title={`${d.date}｜$${d.costUsd.toFixed(2)}｜${formatMTokens(d.totalTokens)} tokens｜${d.steps} 轮`}
+                                >
+                                    <div class="text-[10px] text-black/55 dark:text-white/55 opacity-0 group-hover:opacity-100 transition-opacity mb-1 tabular-nums whitespace-nowrap">
+                                        ${d.costUsd.toFixed(1)}
+                                    </div>
+                                    <div
+                                        class="w-full max-w-[20px] rounded-t-md transition-all duration-200 group-hover:brightness-110"
+                                        style={`height: ${barPx}px; background: var(--primary); opacity: ${isPeak ? "1" : "0.62"};`}
+                                    ></div>
+                                    <div class="text-[9px] text-black/45 dark:text-white/45 mt-1.5 tabular-nums whitespace-nowrap">
+                                        {d.date.slice(5)}
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </div>
+            </div>
+
+            <!-- 每日明细表 -->
+            <div>
+                <h2 class="text-base font-bold text-black/85 dark:text-white/90 mb-3">活跃日详单（最新在前）</h2>
+                <div class="overflow-x-auto rounded-xl border border-black/[0.08] dark:border-white/[0.08]">
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-black/[0.03] dark:bg-white/[0.04] text-black/60 dark:text-white/60">
+                                <th class="py-2.5 px-3 font-semibold">日期</th>
+                                <th class="py-2.5 px-3 font-semibold text-right">轮次</th>
+                                <th class="py-2.5 px-3 font-semibold text-right">未缓存输入</th>
+                                <th class="py-2.5 px-3 font-semibold text-right">缓存命中</th>
+                                <th class="py-2.5 px-3 font-semibold text-right">输出</th>
+                                <th class="py-2.5 px-3 font-semibold text-right">总 Token</th>
+                                <th class="py-2.5 px-3 font-semibold text-right">等价费用</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-black/[0.06] dark:divide-white/[0.06] tabular-nums">
+                            {dailyDesc.map((d) => (
+                                <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors">
+                                    <td class="py-2 px-3 font-medium text-black/80 dark:text-white/85 whitespace-nowrap">{d.date}</td>
+                                    <td class="py-2 px-3 text-right text-black/60 dark:text-white/60">{d.steps}</td>
+                                    <td class="py-2 px-3 text-right text-black/65 dark:text-white/65">{formatMTokens(d.inputTokens)}</td>
+                                    <td class="py-2 px-3 text-right text-black/65 dark:text-white/65">{formatMTokens(d.cacheReadTokens)}</td>
+                                    <td class="py-2 px-3 text-right text-black/65 dark:text-white/65">{formatMTokens(d.outputTokens)}</td>
+                                    <td class="py-2 px-3 text-right font-medium text-black/80 dark:text-white/85">{formatMTokens(d.totalTokens)}</td>
+                                    <td class="py-2 px-3 text-right font-bold text-[var(--primary)]">${d.costUsd.toFixed(2)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 底部说明 -->
+            <div class="mt-6 pt-4 border-t border-black/10 dark:border-white/10 text-xs text-black/45 dark:text-white/45 leading-relaxed">
+                说明：本页数据由本地统计脚本聚合生成，仅包含日期、轮次与 Token 计数等纯数字，不包含任何对话正文或隐私信息。等价费用统一按 {pricing.modelLabel} 标准按量（API / Pay-As-You-Go）公开参考价（输入 ${pricing.inputPerM}/1M、缓存命中 ${pricing.cacheReadPerM}/1M、输出 ${pricing.outputPerM}/1M，汇率 1 USD ≈ {pricing.usdToCny} CNY）估算，仅供个人使用记录与娱乐参考。
+            </div>
+        </div>
+    </div>
+</MainGridLayout>
