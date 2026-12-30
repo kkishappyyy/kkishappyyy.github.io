@@ -1,11 +1,58 @@
 {
-  "updatedAt": "2026-12-30 10:00",
+  "updatedAt": "2026-12-30 10:07",
   "pricing": {
-    "modelLabel": "Gemini 4 Neon",
-    "inputPerM": 3.0,
-    "cacheReadPerM": 0.15,
-    "outputPerM": 15.0,
-    "usdToCny": 7.25
+    "modeLabel": "分段按时期模型 API 估算",
+    "usdToCny": 7.25,
+    "tiers": [
+      {
+        "id": "flash-3.8",
+        "label": "Gemini 3.8 Flash",
+        "shortLabel": "3.8 Flash",
+        "periodLabel": "2026-12-01 之前",
+        "inputPerM": 0.75,
+        "cacheReadPerM": 0.075,
+        "outputPerM": 3.75,
+        "days": 4,
+        "steps": 161,
+        "inputTokens": 2071676,
+        "cacheReadTokens": 16475740,
+        "outputTokens": 135210,
+        "totalTokens": 18682626,
+        "costUsd": 3.3
+      },
+      {
+        "id": "hydrogen-4",
+        "label": "Gemini 4 Hydrogen",
+        "shortLabel": "Hydrogen",
+        "periodLabel": "2026-12-01 ~ 12-08",
+        "inputPerM": 1.5,
+        "cacheReadPerM": 0.075,
+        "outputPerM": 7.5,
+        "days": 5,
+        "steps": 362,
+        "inputTokens": 4129166,
+        "cacheReadTokens": 43919188,
+        "outputTokens": 576367,
+        "totalTokens": 48624721,
+        "costUsd": 13.81
+      },
+      {
+        "id": "neon-4",
+        "label": "Gemini 4 Neon",
+        "shortLabel": "Neon",
+        "periodLabel": "2026-12-09 起",
+        "inputPerM": 3.0,
+        "cacheReadPerM": 0.15,
+        "outputPerM": 15.0,
+        "days": 19,
+        "steps": 1263,
+        "inputTokens": 15871910,
+        "cacheReadTokens": 176441969,
+        "outputTokens": 1911082,
+        "totalTokens": 194224961,
+        "costUsd": 102.75
+      }
+    ]
   },
   "summary": {
     "sessions": 37,
@@ -16,100 +63,120 @@
     "outputTokens": 2622659,
     "totalTokens": 261532308,
     "cacheHitRate": 91.47,
-    "inputUsd": 66.22,
-    "cacheUsd": 35.53,
-    "outputUsd": 39.34,
-    "totalUsd": 141.08,
-    "totalCny": 1022.86,
-    "withoutCacheUsd": 816.07,
-    "cacheSavedUsd": 674.99,
+    "inputUsd": 55.36,
+    "cacheUsd": 31.0,
+    "outputUsd": 33.5,
+    "totalUsd": 119.86,
+    "totalCny": 868.95,
+    "withoutCacheUsd": 696.42,
+    "cacheSavedUsd": 576.57,
     "firstDate": "2026-11-24",
     "lastDate": "2026-12-30"
   },
   "daily": [
     {
       "date": "2026-11-24",
+      "tierId": "flash-3.8",
+      "model": "3.8 Flash",
       "steps": 41,
       "inputTokens": 194492,
       "cacheReadTokens": 1380806,
       "outputTokens": 13415,
       "totalTokens": 1588713,
-      "costUsd": 0.99
+      "costUsd": 0.3
     },
     {
       "date": "2026-11-26",
+      "tierId": "flash-3.8",
+      "model": "3.8 Flash",
       "steps": 81,
       "inputTokens": 817161,
       "cacheReadTokens": 9862043,
       "outputTokens": 81557,
       "totalTokens": 10760761,
-      "costUsd": 5.15
+      "costUsd": 1.66
     },
     {
       "date": "2026-11-27",
+      "tierId": "flash-3.8",
+      "model": "3.8 Flash",
       "steps": 26,
       "inputTokens": 884422,
       "cacheReadTokens": 4085334,
       "outputTokens": 29118,
       "totalTokens": 4998874,
-      "costUsd": 3.7
+      "costUsd": 1.08
     },
     {
       "date": "2026-11-28",
+      "tierId": "flash-3.8",
+      "model": "3.8 Flash",
       "steps": 13,
       "inputTokens": 175601,
       "cacheReadTokens": 1147557,
       "outputTokens": 11120,
       "totalTokens": 1334278,
-      "costUsd": 0.87
+      "costUsd": 0.26
     },
     {
       "date": "2026-12-01",
+      "tierId": "hydrogen-4",
+      "model": "Hydrogen",
       "steps": 36,
       "inputTokens": 194899,
       "cacheReadTokens": 3043749,
       "outputTokens": 59828,
       "totalTokens": 3298476,
-      "costUsd": 1.94
+      "costUsd": 0.97
     },
     {
       "date": "2026-12-02",
+      "tierId": "hydrogen-4",
+      "model": "Hydrogen",
       "steps": 87,
       "inputTokens": 1273948,
       "cacheReadTokens": 15867516,
       "outputTokens": 150072,
       "totalTokens": 17291536,
-      "costUsd": 8.45
+      "costUsd": 4.23
     },
     {
       "date": "2026-12-04",
+      "tierId": "hydrogen-4",
+      "model": "Hydrogen",
       "steps": 97,
       "inputTokens": 810321,
       "cacheReadTokens": 6102459,
       "outputTokens": 146110,
       "totalTokens": 7058890,
-      "costUsd": 5.54
+      "costUsd": 2.77
     },
     {
       "date": "2026-12-06",
+      "tierId": "hydrogen-4",
+      "model": "Hydrogen",
       "steps": 138,
       "inputTokens": 1759990,
       "cacheReadTokens": 18824264,
       "outputTokens": 202407,
       "totalTokens": 20786661,
-      "costUsd": 11.14
+      "costUsd": 5.57
     },
     {
       "date": "2026-12-08",
+      "tierId": "hydrogen-4",
+      "model": "Hydrogen",
       "steps": 4,
       "inputTokens": 90008,
       "cacheReadTokens": 81200,
       "outputTokens": 17950,
       "totalTokens": 189158,
-      "costUsd": 0.55
+      "costUsd": 0.28
     },
     {
       "date": "2026-12-09",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 17,
       "inputTokens": 180077,
       "cacheReadTokens": 1261801,
@@ -119,6 +186,8 @@
     },
     {
       "date": "2026-12-10",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 39,
       "inputTokens": 268858,
       "cacheReadTokens": 3366278,
@@ -128,6 +197,8 @@
     },
     {
       "date": "2026-12-11",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 86,
       "inputTokens": 1139673,
       "cacheReadTokens": 13587102,
@@ -137,6 +208,8 @@
     },
     {
       "date": "2026-12-12",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 51,
       "inputTokens": 972905,
       "cacheReadTokens": 19535769,
@@ -146,6 +219,8 @@
     },
     {
       "date": "2026-12-13",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 98,
       "inputTokens": 1053076,
       "cacheReadTokens": 9160099,
@@ -155,6 +230,8 @@
     },
     {
       "date": "2026-12-14",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 26,
       "inputTokens": 264972,
       "cacheReadTokens": 1568173,
@@ -164,6 +241,8 @@
     },
     {
       "date": "2026-12-15",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 28,
       "inputTokens": 284443,
       "cacheReadTokens": 1563351,
@@ -173,6 +252,8 @@
     },
     {
       "date": "2026-12-16",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 47,
       "inputTokens": 268898,
       "cacheReadTokens": 6849254,
@@ -182,6 +263,8 @@
     },
     {
       "date": "2026-12-17",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 2,
       "inputTokens": 18794,
       "cacheReadTokens": 14438,
@@ -191,6 +274,8 @@
     },
     {
       "date": "2026-12-18",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 5,
       "inputTokens": 241069,
       "cacheReadTokens": 692478,
@@ -200,6 +285,8 @@
     },
     {
       "date": "2026-12-20",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 40,
       "inputTokens": 992151,
       "cacheReadTokens": 9146241,
@@ -209,6 +296,8 @@
     },
     {
       "date": "2026-12-22",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 34,
       "inputTokens": 1210986,
       "cacheReadTokens": 1868486,
@@ -218,6 +307,8 @@
     },
     {
       "date": "2026-12-23",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 87,
       "inputTokens": 1095287,
       "cacheReadTokens": 7333034,
@@ -227,6 +318,8 @@
     },
     {
       "date": "2026-12-24",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 14,
       "inputTokens": 377124,
       "cacheReadTokens": 4534428,
@@ -236,6 +329,8 @@
     },
     {
       "date": "2026-12-25",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 64,
       "inputTokens": 660484,
       "cacheReadTokens": 8565516,
@@ -245,6 +340,8 @@
     },
     {
       "date": "2026-12-27",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 147,
       "inputTokens": 1055023,
       "cacheReadTokens": 28444491,
@@ -254,6 +351,8 @@
     },
     {
       "date": "2026-12-28",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 72,
       "inputTokens": 1695451,
       "cacheReadTokens": 18838651,
@@ -263,6 +362,8 @@
     },
     {
       "date": "2026-12-29",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 354,
       "inputTokens": 3128005,
       "cacheReadTokens": 33095966,
@@ -272,6 +373,8 @@
     },
     {
       "date": "2026-12-30",
+      "tierId": "neon-4",
+      "model": "Neon",
       "steps": 52,
       "inputTokens": 964634,
       "cacheReadTokens": 7016413,
