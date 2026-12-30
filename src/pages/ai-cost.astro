@@ -46,15 +46,15 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
                 统计周期 {summary.firstDate} ~ {summary.lastDate} · 共 {summary.activeDays} 个活跃日 · {summary.sessions} 次会话 · {summary.steps.toLocaleString("en-US")} 次请求 · 更新于 {updatedAt}
             </p>
 
-            <!-- 4 项核心指标 -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <!-- 3 项核心指标 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
                 <div class="rounded-xl p-4 bg-[var(--btn-regular-bg)]">
                     <div class="text-xs text-black/55 dark:text-white/55 mb-1">等价 API 总费用</div>
                     <div class="text-2xl font-bold text-[var(--primary)] tabular-nums">
-                        ¥{summary.totalCny.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        ${summary.totalUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                     </div>
                     <div class="text-xs text-black/50 dark:text-white/50 mt-1 tabular-nums">
-                        ≈ ${summary.totalUsd.toFixed(2)} USD
+                        USD · {summary.steps.toLocaleString("en-US")} 次请求
                     </div>
                 </div>
 
@@ -75,16 +75,6 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
                     </div>
                     <div class="text-xs text-black/45 dark:text-white/45 mt-1 tabular-nums">
                         命中 {formatCompactTokens(summary.cacheReadTokens)}
-                    </div>
-                </div>
-
-                <div class="rounded-xl p-4 bg-black/[0.03] dark:bg-white/[0.04]">
-                    <div class="text-xs text-black/55 dark:text-white/55 mb-1">缓存累计省下</div>
-                    <div class="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
-                        ${summary.cacheSavedUsd.toFixed(2)}
-                    </div>
-                    <div class="text-xs text-black/45 dark:text-white/45 mt-1 tabular-nums">
-                        无缓存原价 ${summary.withoutCacheUsd.toFixed(2)}
                     </div>
                 </div>
             </div>
@@ -110,12 +100,12 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
                                         {m.label}
                                     </span>
                                     <span class="text-sm font-bold text-[var(--primary)] tabular-nums">
-                                        ¥{m.costCny.toFixed(2)}
+                                        ${m.costUsd.toFixed(2)}
                                     </span>
                                 </div>
                                 <div class="flex items-center justify-between text-xs text-black/55 dark:text-white/55 mb-2 tabular-nums">
                                     <span>{m.steps} 次 · {formatCompactTokens(m.totalTokens)}</span>
-                                    <span>${m.costUsd.toFixed(2)} ({sharePct}%)</span>
+                                    <span>占比 {sharePct}%</span>
                                 </div>
                                 <div class="text-[11px] text-black/45 dark:text-white/45 tabular-nums">
                                     输入 ${m.inputPerM}/M · 缓存 ${m.cacheReadPerM}/M · 输出 ${m.outputPerM}/M
@@ -179,7 +169,7 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
                     <h2 class="text-base font-bold text-black/85 dark:text-white/90">每日消耗趋势</h2>
                     {peakDay && (
                         <span class="text-xs text-black/50 dark:text-white/50 tabular-nums">
-                            峰值日：{peakDay.date}（¥{peakDay.costCny.toFixed(2)} / ${peakDay.costUsd.toFixed(2)} · {formatMTokens(peakDay.totalTokens)}）
+                            峰值日：{peakDay.date}（${peakDay.costUsd.toFixed(2)} · {formatMTokens(peakDay.totalTokens)}）
                         </span>
                     )}
                 </div>
@@ -192,10 +182,10 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
                             return (
                                 <div
                                     class="flex-1 flex flex-col items-center justify-end h-full group min-w-[18px]"
-                                    title={`${d.date}（主力 ${d.model}）｜¥${d.costCny.toFixed(2)} ($${d.costUsd.toFixed(2)})｜${formatMTokens(d.totalTokens)} tokens｜${d.steps} 次`}
+                                    title={`${d.date}（主力 ${d.model}）｜$${d.costUsd.toFixed(2)}｜${formatMTokens(d.totalTokens)} tokens｜${d.steps} 次`}
                                 >
                                     <div class="text-[10px] text-black/55 dark:text-white/55 opacity-0 group-hover:opacity-100 transition-opacity mb-1 tabular-nums whitespace-nowrap">
-                                        ¥{Math.round(d.costCny)}
+                                        ${d.costUsd >= 10 ? d.costUsd.toFixed(1) : d.costUsd.toFixed(2)}
                                     </div>
                                     <div
                                         class="w-full max-w-[20px] rounded-t-md transition-all duration-200 group-hover:brightness-110"
@@ -244,7 +234,7 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
                                     <td class="py-2 px-3 text-right text-black/65 dark:text-white/65">{formatMTokens(d.outputTokens)}</td>
                                     <td class="py-2 px-3 text-right font-medium text-black/80 dark:text-white/85">{formatMTokens(d.totalTokens)}</td>
                                     <td class="py-2 px-3 text-right font-bold text-[var(--primary)] whitespace-nowrap">
-                                        ¥{d.costCny.toFixed(2)} <span class="font-normal text-black/40 dark:text-white/40">(${d.costUsd.toFixed(2)})</span>
+                                        ${d.costUsd.toFixed(2)}
                                     </td>
                                 </tr>
                             ))}
@@ -255,7 +245,7 @@ const modelColorMap: Record<string, string> = Object.fromEntries(
 
             <!-- 底部说明 -->
             <div class="mt-6 pt-4 border-t border-black/10 dark:border-white/10 text-xs text-black/45 dark:text-white/45 leading-relaxed">
-                说明：本页数据由本地脚本逐条扫描 Antigravity 会话日志聚合生成，仅保留日期、模型大类与 Token 计数等纯数字，不含任何对话内容或隐私信息。每笔请求按日志中记录的实际调用模型对应公开 API 单价累加，人民币按 1 USD ≈ {pricing.usdToCny} CNY 折算，仅供个人使用记录与参考。
+                说明：本页数据由本地脚本逐条扫描 Antigravity 会话日志聚合生成，仅保留日期、模型大类与 Token 计数等纯数字，不含任何对话内容或隐私信息。每笔请求按日志中记录的实际调用模型对应公开 API 单价（USD）累加，仅供个人使用记录与参考。
             </div>
         </div>
     </div>
