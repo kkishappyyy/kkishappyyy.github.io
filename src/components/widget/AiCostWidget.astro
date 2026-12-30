@@ -1,0 +1,56 @@
+---
+import usageData from "../../antigravity-usage.json";
+import WidgetLayout from "./WidgetLayout.astro";
+
+interface Props {
+	class?: string;
+	style?: string;
+}
+
+const className = Astro.props.class;
+const style = Astro.props.style;
+const { summary, pricing, updatedAt } = usageData;
+
+function formatCompactTokens(n: number): string {
+	if (n >= 100_000_000) return `${(n / 100_000_000).toFixed(2)} 亿`;
+	if (n >= 10_000) return `${(n / 10_000).toFixed(1)} 万`;
+	return n.toLocaleString("en-US");
+}
+
+const shortDate = updatedAt.slice(5, 10);
+---
+
+<WidgetLayout id="ai-cost-widget" name="AI 额度账单" class={className} style={style}>
+    <a href="/ai-cost/" class="block group rounded-xl p-2 -mx-1 transition hover:bg-[var(--btn-plain-bg-hover)]">
+        <div class="flex items-baseline justify-between gap-2 mb-2.5">
+            <div class="text-2xl font-bold text-[var(--primary)] tabular-nums tracking-tight">
+                ${summary.totalUsd.toFixed(2)}
+            </div>
+            <div class="text-xs font-medium text-black/50 dark:text-white/50 tabular-nums">
+                ≈ ¥{Math.round(summary.totalCny).toLocaleString("en-US")}
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 mb-2.5">
+            <div class="rounded-lg bg-[var(--btn-regular-bg)] px-2.5 py-1.5">
+                <div class="text-[11px] text-black/50 dark:text-white/50">总 Token</div>
+                <div class="text-xs font-bold text-black/80 dark:text-white/85 tabular-nums mt-0.5">
+                    {formatCompactTokens(summary.totalTokens)}
+                </div>
+            </div>
+            <div class="rounded-lg bg-[var(--btn-regular-bg)] px-2.5 py-1.5">
+                <div class="text-[11px] text-black/50 dark:text-white/50">缓存省下</div>
+                <div class="text-xs font-bold text-black/80 dark:text-white/85 tabular-nums mt-0.5">
+                    ${Math.round(summary.cacheSavedUsd).toLocaleString("en-US")}
+                </div>
+            </div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-black/45 dark:text-white/45">
+            <span>{pricing.modelLabel} · {shortDate}</span>
+            <span class="text-[var(--primary)] font-medium group-hover:translate-x-0.5 transition-transform">
+                查看详单 →
+            </span>
+        </div>
+    </a>
+</WidgetLayout>
