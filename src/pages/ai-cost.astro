@@ -24,6 +24,12 @@ const totalPartsUsd = summary.inputUsd + summary.cacheUsd + summary.outputUsd ||
 const inputPct = ((summary.inputUsd / totalPartsUsd) * 100).toFixed(1);
 const outputPct = ((summary.outputUsd / totalPartsUsd) * 100).toFixed(1);
 const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
+
+const tierBarColor: Record<string, string> = {
+	"flash-3.8": "#10b981",
+	"hydrogen-4": "#f59e0b",
+	"neon-4": "var(--primary)",
+};
 ---
 
 <MainGridLayout title="Antigravity AI 账单" description="个人 Antigravity 全量 Token 消耗与等价费用统计">
@@ -35,7 +41,7 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
                     Antigravity 额度消耗账单
                 </h1>
                 <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-[var(--btn-regular-bg)] text-[var(--primary)]">
-                    按 {pricing.modelLabel} 定价换算
+                    {pricing.modeLabel}
                 </span>
             </div>
             <p class="text-sm text-black/55 dark:text-white/55 mb-5">
@@ -85,12 +91,38 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
                 </div>
             </div>
 
+            <!-- 三阶段模型消耗拆解 -->
+            <div class="mb-7">
+                <h2 class="text-base font-bold text-black/85 dark:text-white/90 mb-3">各时期模型分段明细</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    {pricing.tiers.map((t) => (
+                        <div class="rounded-xl p-3.5 bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.06] dark:border-white/[0.08]">
+                            <div class="flex items-center justify-between gap-2 mb-1.5">
+                                <span class="flex items-center gap-1.5 text-sm font-bold text-black/85 dark:text-white/90">
+                                    <span class="w-2.5 h-2.5 rounded-full inline-block" style={`background: ${tierBarColor[t.id] || "var(--primary)"};`}></span>
+                                    {t.label}
+                                </span>
+                                <span class="text-sm font-bold text-[var(--primary)] tabular-nums">
+                                    ${t.costUsd.toFixed(2)}
+                                </span>
+                            </div>
+                            <div class="text-xs text-black/55 dark:text-white/55 mb-2">
+                                {t.periodLabel} · {t.days} 天 · {formatCompactTokens(t.totalTokens)} tokens
+                            </div>
+                            <div class="text-[11px] text-black/45 dark:text-white/45 tabular-nums">
+                                单价：输入 ${t.inputPerM}/M · 缓存 ${t.cacheReadPerM}/M · 输出 ${t.outputPerM}/M
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
             <!-- 费用构成条 -->
             <div class="mb-7">
                 <div class="flex items-center justify-between text-xs font-semibold text-black/70 dark:text-white/70 mb-2">
-                    <span>费用构成明细</span>
+                    <span>费用类型构成</span>
                     <span class="font-normal text-black/45 dark:text-white/45">
-                        输入 ${pricing.inputPerM}/M · 缓存 ${pricing.cacheReadPerM}/M · 输出 ${pricing.outputPerM}/M
+                        按各日对应模型单价汇总
                     </span>
                 </div>
                 <div class="w-full h-3 rounded-full overflow-hidden flex bg-black/5 dark:bg-white/10 mb-3">
@@ -138,7 +170,7 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
                     <h2 class="text-base font-bold text-black/85 dark:text-white/90">每日消耗趋势</h2>
                     {peakDay && (
                         <span class="text-xs text-black/50 dark:text-white/50 tabular-nums">
-                            峰值日：{peakDay.date}（${peakDay.costUsd.toFixed(2)} · {formatMTokens(peakDay.totalTokens)} tokens）
+                            峰值日：{peakDay.date}（{peakDay.model} · ${peakDay.costUsd.toFixed(2)} · {formatMTokens(peakDay.totalTokens)} tokens）
                         </span>
                     )}
                 </div>
@@ -147,17 +179,18 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
                         {daily.map((d) => {
                             const barPx = Math.max(5, Math.round((d.costUsd / maxDailyUsd) * 118));
                             const isPeak = peakDay && d.date === peakDay.date;
+                            const barColor = tierBarColor[d.tierId] || "var(--primary)";
                             return (
                                 <div
                                     class="flex-1 flex flex-col items-center justify-end h-full group min-w-[18px]"
-                                    title={`${d.date}｜$${d.costUsd.toFixed(2)}｜${formatMTokens(d.totalTokens)} tokens｜${d.steps} 轮`}
+                                    title={`${d.date}（${d.model}）｜$${d.costUsd.toFixed(2)}｜${formatMTokens(d.totalTokens)} tokens｜${d.steps} 轮`}
                                 >
                                     <div class="text-[10px] text-black/55 dark:text-white/55 opacity-0 group-hover:opacity-100 transition-opacity mb-1 tabular-nums whitespace-nowrap">
                                         ${d.costUsd.toFixed(1)}
                                     </div>
                                     <div
                                         class="w-full max-w-[20px] rounded-t-md transition-all duration-200 group-hover:brightness-110"
-                                        style={`height: ${barPx}px; background: var(--primary); opacity: ${isPeak ? "1" : "0.62"};`}
+                                        style={`height: ${barPx}px; background: ${barColor}; opacity: ${isPeak ? "1" : "0.72"};`}
                                     ></div>
                                     <div class="text-[9px] text-black/45 dark:text-white/45 mt-1.5 tabular-nums whitespace-nowrap">
                                         {d.date.slice(5)}
@@ -177,6 +210,7 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
                         <thead>
                             <tr class="bg-black/[0.03] dark:bg-white/[0.04] text-black/60 dark:text-white/60">
                                 <th class="py-2.5 px-3 font-semibold">日期</th>
+                                <th class="py-2.5 px-3 font-semibold">模型口径</th>
                                 <th class="py-2.5 px-3 font-semibold text-right">轮次</th>
                                 <th class="py-2.5 px-3 font-semibold text-right">未缓存输入</th>
                                 <th class="py-2.5 px-3 font-semibold text-right">缓存命中</th>
@@ -189,6 +223,12 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
                             {dailyDesc.map((d) => (
                                 <tr class="hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors">
                                     <td class="py-2 px-3 font-medium text-black/80 dark:text-white/85 whitespace-nowrap">{d.date}</td>
+                                    <td class="py-2 px-3 whitespace-nowrap">
+                                        <span class="inline-flex items-center gap-1.5 text-[11px] text-black/65 dark:text-white/65">
+                                            <span class="w-2 h-2 rounded-full inline-block" style={`background: ${tierBarColor[d.tierId] || "var(--primary)"};`}></span>
+                                            {d.model}
+                                        </span>
+                                    </td>
                                     <td class="py-2 px-3 text-right text-black/60 dark:text-white/60">{d.steps}</td>
                                     <td class="py-2 px-3 text-right text-black/65 dark:text-white/65">{formatMTokens(d.inputTokens)}</td>
                                     <td class="py-2 px-3 text-right text-black/65 dark:text-white/65">{formatMTokens(d.cacheReadTokens)}</td>
@@ -204,7 +244,7 @@ const cachePct = ((summary.cacheUsd / totalPartsUsd) * 100).toFixed(1);
 
             <!-- 底部说明 -->
             <div class="mt-6 pt-4 border-t border-black/10 dark:border-white/10 text-xs text-black/45 dark:text-white/45 leading-relaxed">
-                说明：本页数据由本地统计脚本聚合生成，仅包含日期、轮次与 Token 计数等纯数字，不包含任何对话正文或隐私信息。等价费用统一按 {pricing.modelLabel} 标准按量（API / Pay-As-You-Go）公开参考价（输入 ${pricing.inputPerM}/1M、缓存命中 ${pricing.cacheReadPerM}/1M、输出 ${pricing.outputPerM}/1M，汇率 1 USD ≈ {pricing.usdToCny} CNY）估算，仅供个人使用记录与娱乐参考。
+                说明：本页数据由本地统计脚本聚合生成，仅包含日期、轮次与 Token 计数等纯数字，不包含任何对话正文或隐私信息。等价费用按时间分段采用对应模型官方 API 参考单价估算：2026-12-01 之前按 Gemini 3.8 Flash（$0.75 / $0.075 / $3.75 per 1M），12-01 ~ 12-08 按 Gemini 4 Hydrogen（$1.50 / $0.075 / $7.50 per 1M），12-09 起按 Gemini 4 Neon（$3.00 / $0.15 / $15.00 per 1M），汇率按 1 USD ≈ {pricing.usdToCny} CNY 折算，仅供个人使用记录与娱乐参考。
             </div>
         </div>
     </div>
