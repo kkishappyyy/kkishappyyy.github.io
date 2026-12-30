@@ -24,10 +24,10 @@ const shortDate = updatedAt.slice(5, 10);
     <a href="/ai-cost/" class="block group rounded-xl p-2 -mx-1 transition hover:bg-[var(--btn-plain-bg-hover)]">
         <div class="flex items-baseline justify-between gap-2 mb-2.5">
             <div class="text-2xl font-bold text-[var(--primary)] tabular-nums tracking-tight">
-                ${summary.totalUsd.toFixed(2)}
+                ¥{Math.round(summary.totalCny).toLocaleString("en-US")}
             </div>
             <div class="text-xs font-medium text-black/50 dark:text-white/50 tabular-nums">
-                ≈ ¥{Math.round(summary.totalCny).toLocaleString("en-US")}
+                ≈ ${summary.totalUsd.toFixed(2)}
             </div>
         </div>
 
@@ -39,15 +39,15 @@ const shortDate = updatedAt.slice(5, 10);
                 </div>
             </div>
             <div class="rounded-lg bg-[var(--btn-regular-bg)] px-2.5 py-1.5">
-                <div class="text-[11px] text-black/50 dark:text-white/50">缓存省下</div>
+                <div class="text-[11px] text-black/50 dark:text-white/50">缓存命中</div>
                 <div class="text-xs font-bold text-black/80 dark:text-white/85 tabular-nums mt-0.5">
-                    ${Math.round(summary.cacheSavedUsd).toLocaleString("en-US")}
+                    {summary.cacheHitRate.toFixed(1)}%
                 </div>
             </div>
         </div>
 
         <div class="flex items-center justify-between text-[11px] text-black/45 dark:text-white/45">
-            <span>分段模型定价 · {shortDate}</span>
+            <span>逐条精准计价 · {shortDate}</span>
             <span class="text-[var(--primary)] font-medium group-hover:translate-x-0.5 transition-transform">
                 查看详单 →
             </span>
