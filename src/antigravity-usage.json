@@ -1,0 +1,283 @@
+{
+  "updatedAt": "2026-12-30 10:00",
+  "pricing": {
+    "modelLabel": "Gemini 4 Neon",
+    "inputPerM": 3.0,
+    "cacheReadPerM": 0.15,
+    "outputPerM": 15.0,
+    "usdToCny": 7.25
+  },
+  "summary": {
+    "sessions": 37,
+    "activeDays": 28,
+    "steps": 1786,
+    "inputTokens": 22072752,
+    "cacheReadTokens": 236836897,
+    "outputTokens": 2622659,
+    "totalTokens": 261532308,
+    "cacheHitRate": 91.47,
+    "inputUsd": 66.22,
+    "cacheUsd": 35.53,
+    "outputUsd": 39.34,
+    "totalUsd": 141.08,
+    "totalCny": 1022.86,
+    "withoutCacheUsd": 816.07,
+    "cacheSavedUsd": 674.99,
+    "firstDate": "2026-11-24",
+    "lastDate": "2026-12-30"
+  },
+  "daily": [
+    {
+      "date": "2026-11-24",
+      "steps": 41,
+      "inputTokens": 194492,
+      "cacheReadTokens": 1380806,
+      "outputTokens": 13415,
+      "totalTokens": 1588713,
+      "costUsd": 0.99
+    },
+    {
+      "date": "2026-11-26",
+      "steps": 81,
+      "inputTokens": 817161,
+      "cacheReadTokens": 9862043,
+      "outputTokens": 81557,
+      "totalTokens": 10760761,
+      "costUsd": 5.15
+    },
+    {
+      "date": "2026-11-27",
+      "steps": 26,
+      "inputTokens": 884422,
+      "cacheReadTokens": 4085334,
+      "outputTokens": 29118,
+      "totalTokens": 4998874,
+      "costUsd": 3.7
+    },
+    {
+      "date": "2026-11-28",
+      "steps": 13,
+      "inputTokens": 175601,
+      "cacheReadTokens": 1147557,
+      "outputTokens": 11120,
+      "totalTokens": 1334278,
+      "costUsd": 0.87
+    },
+    {
+      "date": "2026-12-01",
+      "steps": 36,
+      "inputTokens": 194899,
+      "cacheReadTokens": 3043749,
+      "outputTokens": 59828,
+      "totalTokens": 3298476,
+      "costUsd": 1.94
+    },
+    {
+      "date": "2026-12-02",
+      "steps": 87,
+      "inputTokens": 1273948,
+      "cacheReadTokens": 15867516,
+      "outputTokens": 150072,
+      "totalTokens": 17291536,
+      "costUsd": 8.45
+    },
+    {
+      "date": "2026-12-04",
+      "steps": 97,
+      "inputTokens": 810321,
+      "cacheReadTokens": 6102459,
+      "outputTokens": 146110,
+      "totalTokens": 7058890,
+      "costUsd": 5.54
+    },
+    {
+      "date": "2026-12-06",
+      "steps": 138,
+      "inputTokens": 1759990,
+      "cacheReadTokens": 18824264,
+      "outputTokens": 202407,
+      "totalTokens": 20786661,
+      "costUsd": 11.14
+    },
+    {
+      "date": "2026-12-08",
+      "steps": 4,
+      "inputTokens": 90008,
+      "cacheReadTokens": 81200,
+      "outputTokens": 17950,
+      "totalTokens": 189158,
+      "costUsd": 0.55
+    },
+    {
+      "date": "2026-12-09",
+      "steps": 17,
+      "inputTokens": 180077,
+      "cacheReadTokens": 1261801,
+      "outputTokens": 28272,
+      "totalTokens": 1470150,
+      "costUsd": 1.15
+    },
+    {
+      "date": "2026-12-10",
+      "steps": 39,
+      "inputTokens": 268858,
+      "cacheReadTokens": 3366278,
+      "outputTokens": 56296,
+      "totalTokens": 3691432,
+      "costUsd": 2.16
+    },
+    {
+      "date": "2026-12-11",
+      "steps": 86,
+      "inputTokens": 1139673,
+      "cacheReadTokens": 13587102,
+      "outputTokens": 213418,
+      "totalTokens": 14940193,
+      "costUsd": 8.66
+    },
+    {
+      "date": "2026-12-12",
+      "steps": 51,
+      "inputTokens": 972905,
+      "cacheReadTokens": 19535769,
+      "outputTokens": 106173,
+      "totalTokens": 20614847,
+      "costUsd": 7.44
+    },
+    {
+      "date": "2026-12-13",
+      "steps": 98,
+      "inputTokens": 1053076,
+      "cacheReadTokens": 9160099,
+      "outputTokens": 218472,
+      "totalTokens": 10431647,
+      "costUsd": 7.81
+    },
+    {
+      "date": "2026-12-14",
+      "steps": 26,
+      "inputTokens": 264972,
+      "cacheReadTokens": 1568173,
+      "outputTokens": 17992,
+      "totalTokens": 1851137,
+      "costUsd": 1.3
+    },
+    {
+      "date": "2026-12-15",
+      "steps": 28,
+      "inputTokens": 284443,
+      "cacheReadTokens": 1563351,
+      "outputTokens": 32004,
+      "totalTokens": 1879798,
+      "costUsd": 1.57
+    },
+    {
+      "date": "2026-12-16",
+      "steps": 47,
+      "inputTokens": 268898,
+      "cacheReadTokens": 6849254,
+      "outputTokens": 55352,
+      "totalTokens": 7173504,
+      "costUsd": 2.66
+    },
+    {
+      "date": "2026-12-17",
+      "steps": 2,
+      "inputTokens": 18794,
+      "cacheReadTokens": 14438,
+      "outputTokens": 2352,
+      "totalTokens": 35584,
+      "costUsd": 0.09
+    },
+    {
+      "date": "2026-12-18",
+      "steps": 5,
+      "inputTokens": 241069,
+      "cacheReadTokens": 692478,
+      "outputTokens": 2911,
+      "totalTokens": 936458,
+      "costUsd": 0.87
+    },
+    {
+      "date": "2026-12-20",
+      "steps": 40,
+      "inputTokens": 992151,
+      "cacheReadTokens": 9146241,
+      "outputTokens": 89705,
+      "totalTokens": 10228097,
+      "costUsd": 5.69
+    },
+    {
+      "date": "2026-12-22",
+      "steps": 34,
+      "inputTokens": 1210986,
+      "cacheReadTokens": 1868486,
+      "outputTokens": 68193,
+      "totalTokens": 3147665,
+      "costUsd": 4.94
+    },
+    {
+      "date": "2026-12-23",
+      "steps": 87,
+      "inputTokens": 1095287,
+      "cacheReadTokens": 7333034,
+      "outputTokens": 108068,
+      "totalTokens": 8536389,
+      "costUsd": 6.01
+    },
+    {
+      "date": "2026-12-24",
+      "steps": 14,
+      "inputTokens": 377124,
+      "cacheReadTokens": 4534428,
+      "outputTokens": 17823,
+      "totalTokens": 4929375,
+      "costUsd": 2.08
+    },
+    {
+      "date": "2026-12-25",
+      "steps": 64,
+      "inputTokens": 660484,
+      "cacheReadTokens": 8565516,
+      "outputTokens": 147706,
+      "totalTokens": 9373706,
+      "costUsd": 5.48
+    },
+    {
+      "date": "2026-12-27",
+      "steps": 147,
+      "inputTokens": 1055023,
+      "cacheReadTokens": 28444491,
+      "outputTokens": 293507,
+      "totalTokens": 29793021,
+      "costUsd": 11.83
+    },
+    {
+      "date": "2026-12-28",
+      "steps": 72,
+      "inputTokens": 1695451,
+      "cacheReadTokens": 18838651,
+      "outputTokens": 87044,
+      "totalTokens": 20621146,
+      "costUsd": 9.22
+    },
+    {
+      "date": "2026-12-29",
+      "steps": 354,
+      "inputTokens": 3128005,
+      "cacheReadTokens": 33095966,
+      "outputTokens": 305576,
+      "totalTokens": 36529547,
+      "costUsd": 18.93
+    },
+    {
+      "date": "2026-12-30",
+      "steps": 52,
+      "inputTokens": 964634,
+      "cacheReadTokens": 7016413,
+      "outputTokens": 60218,
+      "totalTokens": 8041265,
+      "costUsd": 4.85
+    }
+  ]
+}
