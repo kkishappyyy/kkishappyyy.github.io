@@ -1,0 +1,247 @@
+---
+/**
+ * Giscus 评论组件（适配 Astro + Fuwari 主题：Swup 无刷新切页 + 亮/暗色主题实时同步）
+ *
+ * 部署位置：src/components/GiscusComments.astro
+ *
+ * 首次启用前只需完成以下 3 步，并将拿到的两个 ID 填入下方 GISCUS_CONFIG：
+ * 1. 在 GitHub 仓库 Settings -> General -> Features 中勾选启用 Discussions
+ * 2. 安装 giscus GitHub App：https://github.com/apps/giscus （授权给本仓库）
+ * 3. 打开 https://giscus.app/zh-CN ，输入仓库名 kkishappyyy/kkishappyyy.github.io
+ *    选择分类（推荐 Announcements），复制生成的 data-repo-id 与 data-category-id
+ */
+const GISCUS_CONFIG = {
+	repo: "kkishappyyy/kkishappyyy.github.io",
+	repoId: "R_kgDOWl_Ktw",
+	category: "Announcements",
+	categoryId: "DIC_kwDOWl_Kt84DOukH",
+	lang: "zh-CN",
+	reactionsEnabled: "1",
+	emitMetadata: "0",
+	lightTheme: "noborder_light",
+	darkTheme: "noborder_dark",
+};
+
+interface Props {
+	title?: string;
+	subtitle?: string;
+	mapping?: "pathname" | "url" | "title" | "og:title" | "specific";
+	term?: string;
+	inputPosition?: "top" | "bottom";
+	strict?: "0" | "1";
+	class?: string;
+}
+
+const {
+	title = "评论区",
+	subtitle = "使用 GitHub 账号登录即可留言，支持 Markdown 与表情回应",
+	mapping = "pathname",
+	term = "",
+	inputPosition = "top",
+	strict = "0",
+	class: className = "",
+} = Astro.props;
+
+const isConfigured =
+	Boolean(GISCUS_CONFIG.repoId) &&
+	Boolean(GISCUS_CONFIG.categoryId) &&
+	!GISCUS_CONFIG.repoId.startsWith("REPLACE_WITH_") &&
+	!GISCUS_CONFIG.categoryId.startsWith("REPLACE_WITH_");
+---
+
+<section
+	class:list={[
+		"card-base px-6 sm:px-8 py-6 w-full onload-animation",
+		className,
+	]}
+	aria-label={title}
+>
+	<div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-black/[0.08] dark:border-white/[0.08]">
+		<div class="min-w-0">
+			<div class="flex flex-wrap items-center gap-2">
+				<h2 class="text-lg font-bold text-black/90 dark:text-white/90">
+					{title}
+				</h2>
+				<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[var(--btn-regular-bg)] text-[var(--primary)]">
+					Giscus
+				</span>
+			</div>
+			{subtitle && (
+				<p class="text-xs text-black/50 dark:text-white/50 mt-1">
+					{subtitle}
+				</p>
+			)}
+		</div>
+		<a
+			href={`https://github.com/${GISCUS_CONFIG.repo}/discussions`}
+			target="_blank"
+			rel="noopener noreferrer"
+			class="text-xs font-medium text-black/50 dark:text-white/50 hover:text-[var(--primary)] transition"
+		>
+			GitHub Discussions ↗
+		</a>
+	</div>
+
+	{isConfigured ? (
+		<div
+			class="giscus-host relative min-h-[160px]"
+			data-giscus-host
+			data-repo={GISCUS_CONFIG.repo}
+			data-repo-id={GISCUS_CONFIG.repoId}
+			data-category={GISCUS_CONFIG.category}
+			data-category-id={GISCUS_CONFIG.categoryId}
+			data-mapping={mapping}
+			data-term={term}
+			data-strict={strict}
+			data-reactions-enabled={GISCUS_CONFIG.reactionsEnabled}
+			data-emit-metadata={GISCUS_CONFIG.emitMetadata}
+			data-input-position={inputPosition}
+			data-lang={GISCUS_CONFIG.lang}
+			data-light-theme={GISCUS_CONFIG.lightTheme}
+			data-dark-theme={GISCUS_CONFIG.darkTheme}
+		>
+			<div
+				data-giscus-loading
+				class="flex items-center justify-center py-10 text-xs text-black/45 dark:text-white/45"
+			>
+				正在加载评论区…
+			</div>
+			<div data-giscus-mount></div>
+		</div>
+	) : (
+		<div class="rounded-xl p-4 sm:p-5 bg-black/[0.025] dark:bg-white/[0.035] border border-black/[0.06] dark:border-white/[0.08] text-sm text-black/75 dark:text-white/75 space-y-2.5">
+			<div class="font-semibold text-black/90 dark:text-white/90">
+				评论区尚未填入 Giscus 仓库 ID
+			</div>
+			<ol class="list-decimal list-inside space-y-1 text-xs leading-relaxed text-black/65 dark:text-white/65">
+				<li>
+					在 GitHub 仓库 <code class="px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/10">{GISCUS_CONFIG.repo}</code> 的 Settings → Features 中勾选启用 <strong>Discussions</strong>。
+				</li>
+				<li>
+					前往 <a href="https://github.com/apps/giscus" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] hover:underline">github.com/apps/giscus</a> 安装 Giscus 应用并授权该仓库。
+				</li>
+				<li>
+					打开 <a href="https://giscus.app/zh-CN" target="_blank" rel="noopener noreferrer" class="text-[var(--primary)] hover:underline">giscus.app/zh-CN</a> 生成配置，把 <code class="px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/10">data-repo-id</code> 和 <code class="px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/10">data-category-id</code> 填入 <code class="px-1.5 py-0.5 rounded bg-black/[0.06] dark:bg-white/10">GiscusComments.astro</code> 顶部即可生效。
+				</li>
+			</ol>
+		</div>
+	)}
+</section>
+
+<script is:inline>
+(() => {
+	function getThemeForHost(host) {
+		const isDark = document.documentElement.classList.contains("dark");
+		return isDark
+			? host.dataset.darkTheme || "noborder_dark"
+			: host.dataset.lightTheme || "noborder_light";
+	}
+
+	function syncGiscusTheme() {
+		document.querySelectorAll("[data-giscus-host]").forEach((host) => {
+			const iframe = host.querySelector("iframe.giscus-frame");
+			if (!iframe || !iframe.contentWindow) return;
+			const theme = getThemeForHost(host);
+			iframe.contentWindow.postMessage(
+				{ giscus: { setConfig: { theme } } },
+				"https://giscus.app",
+			);
+		});
+	}
+
+	function mountGiscusHosts() {
+		const hosts = document.querySelectorAll("[data-giscus-host]");
+		if (!hosts.length) return;
+
+		hosts.forEach((host) => {
+			const mountKey = `${window.location.pathname}|${host.dataset.mapping}|${host.dataset.term || ""}`;
+			if (host.dataset.giscusMounted === mountKey && host.querySelector("iframe.giscus-frame")) {
+				syncGiscusTheme();
+				return;
+			}
+
+			const mountEl = host.querySelector("[data-giscus-mount]");
+			const loadingEl = host.querySelector("[data-giscus-loading]");
+			if (!mountEl) return;
+
+			host.dataset.giscusMounted = mountKey;
+			mountEl.innerHTML = "";
+			if (loadingEl) loadingEl.style.display = "flex";
+
+			const script = document.createElement("script");
+			script.src = "https://giscus.app/client.js";
+			script.async = true;
+			script.crossOrigin = "anonymous";
+
+			script.setAttribute("data-repo", host.dataset.repo || "");
+			script.setAttribute("data-repo-id", host.dataset.repoId || "");
+			script.setAttribute("data-category", host.dataset.category || "Announcements");
+			script.setAttribute("data-category-id", host.dataset.categoryId || "");
+			script.setAttribute("data-mapping", host.dataset.mapping || "pathname");
+			if (host.dataset.mapping === "specific" && host.dataset.term) {
+				script.setAttribute("data-term", host.dataset.term);
+			}
+			script.setAttribute("data-strict", host.dataset.strict || "0");
+			script.setAttribute("data-reactions-enabled", host.dataset.reactionsEnabled || "1");
+			script.setAttribute("data-emit-metadata", host.dataset.emitMetadata || "0");
+			script.setAttribute("data-input-position", host.dataset.inputPosition || "top");
+			script.setAttribute("data-theme", getThemeForHost(host));
+			script.setAttribute("data-lang", host.dataset.lang || "zh-CN");
+
+			mountEl.appendChild(script);
+		});
+	}
+
+	if (!window.__fuwariGiscusInstalled) {
+		window.__fuwariGiscusInstalled = true;
+
+		// 监听 Giscus iframe 初始化消息，隐藏加载占位并兜底同步主题
+		window.addEventListener("message", (event) => {
+			if (event.origin !== "https://giscus.app") return;
+			if (!event.data || typeof event.data !== "object" || !("giscus" in event.data)) return;
+			document.querySelectorAll("[data-giscus-loading]").forEach((el) => {
+				el.style.display = "none";
+			});
+			syncGiscusTheme();
+		});
+
+		// 监听 Fuwari 亮/暗色切换（html.dark class 变化）
+		const themeObserver = new MutationObserver((mutations) => {
+			for (const m of mutations) {
+				if (m.attributeName === "class") {
+					syncGiscusTheme();
+					break;
+				}
+			}
+		});
+		themeObserver.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["class"],
+		});
+
+		// 适配 Fuwari 的 Swup SPA 无刷新路由切换
+		const bindSwup = () => {
+			if (window.swup && window.swup.hooks && !window.__fuwariGiscusSwupBound) {
+				window.__fuwariGiscusSwupBound = true;
+				window.swup.hooks.on("page:view", mountGiscusHosts);
+			}
+		};
+		bindSwup();
+		document.addEventListener("swup:enable", bindSwup);
+		document.addEventListener("astro:page-load", mountGiscusHosts);
+	}
+
+	if (document.readyState === "loading") {
+		document.addEventListener("DOMContentLoaded", mountGiscusHosts, { once: true });
+	} else {
+		mountGiscusHosts();
+	}
+})();
+</script>
+
+<style is:global>
+	.giscus-host .giscus,
+	.giscus-host iframe.giscus-frame {
+		width: 100%;
+	}
+</style>
