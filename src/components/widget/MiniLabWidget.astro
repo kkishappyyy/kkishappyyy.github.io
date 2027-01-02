@@ -41,11 +41,11 @@ const style = Astro.props.style;
 
 <script is:inline data-swup-reload-script>
 (function () {
-    if (window.__penguinGravityV2Installed) {
+    if (window.__penguinGravityV3Installed) {
         if (typeof window.__bindGravityTriggers === 'function') window.__bindGravityTriggers();
         return;
     }
-    window.__penguinGravityV2Installed = true;
+    window.__penguinGravityV3Installed = true;
 
     let physicsOn = false;
     let gravityMode = 'normal';
@@ -120,34 +120,51 @@ const style = Astro.props.style;
     }
 
     function collectTargets() {
-        const raw = [];
-        // 1. Navbar items (links + theme/search icon buttons)
-        document.querySelectorAll('#navbar a, #navbar button').forEach(el => raw.push(el));
-        // 2. Sidebar widgets: break Tags card into individual falling pills for maximum fun, keep other cards whole!
+        const W = window.innerWidth, H = window.innerHeight;
+        const picked = [];
+        const addEl = (el, kind) => {
+            if (!el || picked.some(p => p.el === el || p.el.contains(el) || el.contains(p.el))) return;
+            const r = el.getBoundingClientRect();
+            if (r.width < 22 || r.height < 18) return;
+            picked.push({ el, kind, r });
+        };
+
+        // 1. Navbar links & buttons (always grab even if slightly scrolled, they drop from top!)
+        document.querySelectorAll('#navbar a, #navbar button').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.width >= 24 && r.height >= 24 && r.right > 0 && r.left < W) addEl(el, 'nav');
+        });
+
+        // 2. Sidebar cards: shatter the Tags widget (data-id="tags") into individual falling tag pills!
         document.querySelectorAll('#sidebar .card-base').forEach(card => {
-            if (card.id === 'tags') {
-                card.querySelectorAll('a').forEach(tag => raw.push(tag));
+            if (card.dataset && card.dataset.id === 'tags') {
+                const tags = Array.from(card.querySelectorAll('a'));
+                let addedTags = 0;
+                for (const tag of tags) {
+                    const tr = tag.getBoundingClientRect();
+                    if (addedTags < 12 && tr.width > 20 && tr.height > 16) {
+                        addEl(tag, 'tag');
+                        addedTags++;
+                    }
+                }
             } else {
-                raw.push(card);
+                const r = card.getBoundingClientRect();
+                if (r.bottom > -80 && r.top < H + 80) addEl(card, 'side');
             }
         });
-        // 3. Main column cards / post cards currently visible in viewport
-        document.querySelectorAll('#swup-container .card-base').forEach(el => raw.push(el));
 
-        const W = window.innerWidth, H = window.innerHeight;
-        const visible = [];
-        for (const el of raw) {
-            if (!el || visible.includes(el)) continue;
+        // 3. Main visible article / content cards (up to 4 visible so there is generous air space to bounce & fling!)
+        let mainCount = 0;
+        document.querySelectorAll('main .card-base, #swup-container .card-base').forEach(el => {
+            if (mainCount >= 4) return;
             const r = el.getBoundingClientRect();
-            if (r.width < 22 || r.height < 18) continue;
-            // Only pick elements that intersect the visible screen (so off-screen tall lists don't jam the floor)
-            if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) continue;
-            // Skip oversized single container taller than 85% of viewport if it contains smaller cards
-            if (r.height > H * 0.88 && el.querySelector('.card-base')) continue;
-            visible.push(el);
-        }
-        // Prevent picking both parent and child
-        return visible.filter(el => !visible.some(other => other !== el && other.contains(el))).slice(0, 34);
+            if (r.bottom > 10 && r.top < H - 10 && r.height < H * 0.85) {
+                addEl(el, 'main');
+                mainCount++;
+            }
+        });
+
+        return picked;
     }
 
     function startCollapse() {
@@ -163,33 +180,34 @@ const style = Astro.props.style;
             b.style.background = 'rgba(255,255,255,0.12)'; b.style.color = '#e2e8f0';
         });
 
-        // Create a dedicated fixed stage directly on document.body (completely free of Fuwari ancestor transforms & onload-animation overrides!)
         stageEl = document.createElement('div');
         stageEl.id = 'pg-grav-stage';
         stageEl.style.cssText = 'position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden;';
         document.body.appendChild(stageEl);
 
-        // Measure all rects FIRST before hiding originals
-        const rects = targets.map(el => el.getBoundingClientRect());
+        const W = window.innerWidth, H = window.innerHeight;
         hiddenOriginals = [];
         bodies = [];
 
-        targets.forEach((origEl, i) => {
-            const r = rects[i];
+        targets.forEach(({ el: origEl, kind, r }, i) => {
             const cs = getComputedStyle(origEl);
             const clone = origEl.cloneNode(true);
 
-            // Strip any Fuwari CSS animations (onload-animation uses fill-mode:forwards which overrides inline transform!)
             clone.removeAttribute('id');
             clone.classList.remove('onload-animation');
             clone.querySelectorAll('.onload-animation').forEach(c => c.classList.remove('onload-animation'));
 
-            // Freeze exact visual size & appearance on the detached clone
+            // Scale down giant wide post cards slightly so they bounce & fly with tons of breathing room!
+            const physScale = kind === 'main' && r.width > 560 ? 0.72 : (kind === 'side' && r.height > 280 ? 0.82 : 1.0);
+            const startX = Math.max(8, Math.min(W - r.width * physScale - 8, r.left));
+            const startY = Math.max(8, Math.min(H - r.height * physScale - 8, r.top));
+
             clone.style.position = 'fixed';
             clone.style.left = '0px';
             clone.style.top = '0px';
             clone.style.width = r.width + 'px';
             clone.style.height = r.height + 'px';
+            clone.style.transformOrigin = 'top left';
             clone.style.margin = '0';
             clone.style.animation = 'none';
             clone.style.transition = 'none';
@@ -201,37 +219,56 @@ const style = Astro.props.style;
             clone.style.willChange = 'transform';
             clone.style.zIndex = String(100 + i);
             clone.style.boxSizing = 'border-box';
-            // Give bare transparent navbar links a soft pill chip feel when flying so they look neat
-            if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent') {
+
+            if (kind === 'nav') {
                 clone.style.background = 'var(--card-bg, #ffffff)';
-                clone.style.boxShadow = '0 4px 14px rgba(15,23,42,0.12)';
+                clone.style.boxShadow = '0 6px 16px rgba(15,23,42,0.12)';
                 clone.style.borderRadius = '10px';
+                clone.style.display = 'inline-flex';
+                clone.style.alignItems = 'center';
+                clone.style.justifyContent = 'center';
+            } else if (kind === 'tag') {
+                clone.style.background = 'var(--btn-regular-bg, #e0f2fe)';
+                clone.style.color = 'var(--btn-content, #0284c7)';
+                clone.style.boxShadow = '0 4px 12px rgba(15,23,42,0.10)';
+                clone.style.display = 'inline-flex';
+                clone.style.alignItems = 'center';
+                clone.style.justifyContent = 'center';
             } else {
                 clone.style.boxShadow = '0 10px 28px rgba(15,23,42,0.14)';
             }
+
             clone.dataset.pgClone = String(i);
             stageEl.appendChild(clone);
 
-            // Hide original smoothly in place (preserving page height & layout 100%)
             hiddenOriginals.push({ el: origEl, prevVis: origEl.style.visibility });
             origEl.style.visibility = 'hidden';
 
-            // Clamp huge tall cards visually? Keep real size, compute mass nicely
-            const area = Math.max(900, r.width * r.height);
+            const effW = r.width * physScale;
+            const effH = r.height * physScale;
+            const area = Math.max(800, effW * effH);
             bodies.push({
                 el: clone,
+                scale: physScale,
                 origX: r.left, origY: r.top,
-                x: r.left, y: r.top, w: r.width, h: r.height,
-                vx: (Math.random() - 0.5) * 10,
-                vy: -(Math.random() * 4.5 + 1.2),
+                x: startX, y: startY, w: effW, h: effH,
+                vx: (Math.random() - 0.5) * 11,
+                vy: -(Math.random() * 5 + 1.5),
                 angle: 0,
-                va: (Math.random() - 0.5) * 0.14,
+                va: (Math.random() - 0.5) * 0.16,
                 mass: Math.sqrt(area) * 0.08
             });
         });
 
+        // Also hide the empty outer Tags widget frame while its pills are flying!
+        const tagsFrame = document.querySelector('widget-layout[data-id="tags"]');
+        if (tagsFrame) {
+            hiddenOriginals.push({ el: tagsFrame, prevVis: tagsFrame.style.visibility });
+            tagsFrame.style.visibility = 'hidden';
+        }
+
         document.documentElement.style.overflow = 'hidden';
-        showToast('💥 网站塌了！按住任意卡片拖拽甩飞它吧！', 3200);
+        showToast('💥 网站塌了！按住任意卡片或标签甩飞它吧！', 3200);
 
         let lastTime = performance.now();
         function step(now) {
@@ -301,7 +338,7 @@ const style = Astro.props.style;
             }
 
             for (const b of bodies) {
-                b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad)`;
+                b.el.style.transform = `translate3d(${b.x.toFixed(1)}px, ${b.y.toFixed(1)}px, 0) rotate(${b.angle.toFixed(3)}rad) scale(${b.scale})`;
             }
             rafId = requestAnimationFrame(step);
         }
@@ -329,7 +366,7 @@ const style = Astro.props.style;
             showToast('✨ 时光倒流，排版完美复原！');
             bodies.forEach(b => {
                 b.el.style.transition = 'transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1)';
-                b.el.style.transform = `translate3d(${b.origX}px, ${b.origY}px, 0) rotate(0rad)`;
+                b.el.style.transform = `translate3d(${b.origX}px, ${b.origY}px, 0) rotate(0rad) scale(1)`;
             });
             setTimeout(cleanup, 640);
         } else {
