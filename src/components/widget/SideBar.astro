@@ -2,6 +2,7 @@
 import type { MarkdownHeading } from "astro";
 import AiCostWidget from "./AiCostWidget.astro";
 import Categories from "./Categories.astro";
+import MiniLabWidget from "./MiniLabWidget.astro";
 import Profile from "./Profile.astro";
 import Tag from "./Tags.astro";
 
@@ -16,6 +17,7 @@ const className = Astro.props.class;
     <div class="flex flex-col w-full gap-4 mb-4">
         <Profile></Profile>
         <AiCostWidget class="onload-animation" style="animation-delay: 100ms"></AiCostWidget>
+        <MiniLabWidget class="onload-animation" style="animation-delay: 125ms"></MiniLabWidget>
     </div>
     <div id="sidebar-sticky" class="transition-all duration-700 flex flex-col w-full gap-4 top-4 sticky top-4">
         <Categories class="onload-animation" style="animation-delay: 150ms"></Categories>
