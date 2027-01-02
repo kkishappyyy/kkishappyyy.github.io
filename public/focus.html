@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>雪山企鹅自习室 · 🐧的个人网站</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #060b16; color: #f8fafc;
+  }
+
+  .bg-stage {
+    position: fixed; inset: -18px; z-index: 0;
+    transition: transform 0.25s ease-out;
+    will-change: transform;
+  }
+  .bg-layer {
+    position: absolute; inset: 0;
+    background-size: cover; background-position: center center;
+    opacity: 0; transition: opacity 1.1s ease-in-out;
+    filter: saturate(1.06) contrast(1.03);
+  }
+  .bg-layer.active { opacity: 1; }
+  .bg-vignette {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 72% 65%, transparent 32%, rgba(4, 10, 24, 0.34) 100%),
+      linear-gradient(90deg, rgba(6, 13, 28, 0.52) 0%, rgba(6, 13, 28, 0.14) 44%, transparent 68%);
+  }
+
+  #vfxCanvas {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    z-index: 2; pointer-events: none;
+  }
+
+  .ui-shell {
+    position: fixed; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 18px 22px; pointer-events: none;
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+  body.zen-mode .ui-shell { opacity: 0; transform: translateX(-16px); pointer-events: none; }
+
+  .zen-wake {
+    position: fixed; bottom: 20px; left: 22px; z-index: 25;
+    opacity: 0; pointer-events: none;
+    background: rgba(10, 18, 34, 0.65); color: #f1f5f9;
+    border: 1px solid rgba(255,255,255,0.22); border-radius: 999px;
+    padding: 8px 16px; font-size: 12px; font-weight: 600; cursor: pointer;
+    backdrop-filter: blur(16px); transition: opacity 0.3s;
+  }
+  body.zen-mode .zen-wake { opacity: 0.8; pointer-events: auto; }
+  body.zen-mode .zen-wake:hover { opacity: 1; border-color: #38bdf8; }
+
+  .glass {
+    pointer-events: auto;
+    background: rgba(9, 17, 34, 0.50);
+    backdrop-filter: blur(22px) saturate(1.25);
+    -webkit-backdrop-filter: blur(22px) saturate(1.25);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 20px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; padding: 9px 15px; border-radius: 15px; }
+  .brand h1 { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand .sub { font-size: 11px; color: #bae6fd; opacity: 0.88; }
+  .back-link {
+    text-decoration: none; color: #e2e8f0; font-size: 12px; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.22); padding: 5px 11px; border-radius: 9px;
+    transition: all 0.2s;
+  }
+  .back-link:hover { border-color: #38bdf8; color: #38bdf8; }
+
+  .scene-bar { display: flex; gap: 4px; padding: 5px; border-radius: 14px; flex-wrap: wrap; }
+  .pill {
+    border: none; background: transparent; color: #e2e8f0;
+    font: inherit; font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 10px; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pill:hover { background: rgba(255,255,255,0.12); color: #fff; }
+  .pill.active {
+    background: linear-gradient(135deg, #0ea5e9, #3b82f6); color: #fff;
+    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.45);
+  }
+
+  .left-dock {
+    width: min(368px, 100%);
+    display: flex; flex-direction: column; gap: 12px;
+    margin-top: auto;
+  }
+
+  .pomo-card { padding: 18px 20px; }
+  .pomo-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+  .pomo-modes { display: flex; gap: 4px; }
+  .pomo-modes button {
+    border: none; background: rgba(255,255,255,0.08); color: #cbd5e1;
+    font: inherit; font-size: 11px; font-weight: 600;
+    padding: 4px 9px; border-radius: 8px; cursor: pointer; transition: all 0.16s;
+  }
+  .pomo-modes button.active { background: rgba(56, 189, 248, 0.28); color: #7dd3fc; }
+  .pomo-count { font-size: 11px; color: #fde68a; font-weight: 700; }
+
+  .pomo-body { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .clock {
+    font-size: 46px; font-weight: 800; letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums; line-height: 1;
+    text-shadow: 0 0 26px rgba(56, 189, 248, 0.45);
+  }
+  .pomo-btns { display: flex; gap: 7px; }
+  .btn-primary {
+    border: none; background: #fff; color: #0f172a;
+    padding: 9px 18px; border-radius: 12px; font: inherit; font-size: 13px; font-weight: 800;
+    cursor: pointer; transition: transform 0.12s;
+  }
+  .btn-primary:active { transform: scale(0.95); }
+  .btn-ghost {
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.06); color: #e2e8f0;
+    padding: 9px 11px; border-radius: 12px; font: inherit; font-size: 13px; cursor: pointer;
+  }
+
+  .studio-card { padding: 16px 18px; }
+  .studio-tabs {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 12px; padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.10);
+  }
+  .tab-group { display: flex; gap: 4px; }
+  .tab-btn {
+    border: none; background: transparent; color: #94a3b8;
+    font: inherit; font-size: 12.5px; font-weight: 700;
+    padding: 5px 11px; border-radius: 9px; cursor: pointer; transition: all 0.18s;
+  }
+  .tab-btn.active { background: rgba(255,255,255,0.12); color: #fff; }
+
+  .audio-btn {
+    border: none; border-radius: 999px; padding: 6px 13px;
+    font: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: linear-gradient(135deg, #38bdf8, #3b82f6); color: #fff;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.35);
+    transition: all 0.2s;
+  }
+  .audio-btn.playing { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 16px rgba(16,185,129,0.4); }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  #vizCanvas {
+    width: 100%; height: 34px; display: block;
+    border-radius: 10px; background: rgba(0, 0, 0, 0.22);
+    margin-bottom: 12px;
+  }
+
+  .preset-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .preset-chip {
+    border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.06);
+    color: #e2e8f0; border-radius: 999px; padding: 4px 10px;
+    font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.18s;
+  }
+  .preset-chip:hover { border-color: #38bdf8; color: #7dd3fc; background: rgba(56,189,248,0.12); }
+
+  .ch { margin-bottom: 9px; }
+  .ch:last-child { margin-bottom: 0; }
+  .ch-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; color: #e2e8f0; }
+  .ch-top span:last-child { font-family: ui-monospace, monospace; font-size: 11px; color: #7dd3fc; }
+  input[type="range"] { width: 100%; accent-color: #38bdf8; cursor: pointer; height: 4px; }
+
+  .todo-form { display: flex; gap: 6px; margin-bottom: 10px; }
+  .todo-input {
+    flex: 1; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px; padding: 7px 11px; color: #fff; font: inherit; font-size: 12px; outline: none;
+  }
+  .todo-input:focus { border-color: #38bdf8; }
+  .todo-add {
+    border: none; background: #0ea5e9; color: #fff; border-radius: 10px;
+    padding: 0 13px; font-weight: 800; cursor: pointer;
+  }
+  .todo-list { max-height: 190px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .todo-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: rgba(255,255,255,0.07); padding: 8px 10px; border-radius: 10px; font-size: 12.5px;
+  }
+  .todo-item.done span { text-decoration: line-through; opacity: 0.48; }
+  .todo-left { display: flex; align-items: center; gap: 8px; cursor: pointer; flex: 1; }
+  .todo-del { border: none; background: transparent; color: #94a3b8; cursor: pointer; }
+  .todo-del:hover { color: #fb7185; }
+
+  .live-clock-badge {
+    position: fixed; bottom: 20px; right: 24px; z-index: 8; pointer-events: none;
+    text-align: right; text-shadow: 0 2px 14px rgba(0,0,0,0.65);
+  }
+  .live-clock-badge .time { font-size: 28px; font-weight: 800; letter-spacing: 0.02em; opacity: 0.9; font-variant-numeric: tabular-nums; }
+  .live-clock-badge .quote { font-size: 11.5px; color: #e2e8f0; opacity: 0.8; margin-top: 2px; }
+
+  @media (max-width: 640px) {
+    .live-clock-badge { display: none; }
+    .ui-shell { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-stage" id="bgStage">
+  <div class="bg-layer active" id="bgAurora" style="background-image: url('./focus-aurora.jpg');"></div>
+  <div class="bg-layer" id="bgSunset" style="background-image: url('./focus-sunset.jpg');"></div>
+  <div class="bg-layer" id="bgDay" style="background-image: url('./focus-day.jpg');"></div>
+</div>
+<div class="bg-vignette"></div>
+<canvas id="vfxCanvas"></canvas>
+
+<div class="live-clock-badge">
+  <div class="time" id="realClock">--:--</div>
+  <div class="quote" id="sceneCaption">极光雪夜 · 戴上耳机，和企鹅一起专注</div>
+</div>
+
+<div class="ui-shell">
+  <div class="top-bar">
+    <div class="glass brand">
+      <a class="back-link" href="/">← 返回博客</a>
+      <div>
+        <h1>🌌 雪山企鹅自习室</h1>
+        <div class="sub">Furniss · 立体声混响 Lo-Fi 算法白噪音与番茄钟</div>
+      </div>
+    </div>
+
+    <div class="glass scene-bar">
+      <button class="pill active" data-scene="aurora">🌌 极光雪夜</button>
+      <button class="pill" data-scene="sunset">🌇 粉霞暮色</button>
+      <button class="pill" data-scene="day">☀️ 晴空雪峰</button>
+      <button class="pill" data-scene="auto">🕒 自动昼夜</button>
+      <button class="pill" id="zenBtn">👁️ 沉浸模式 (H)</button>
+    </div>
+  </div>
+
+  <div class="left-dock">
+    <div class="glass pomo-card">
+      <div class="pomo-head">
+        <div class="pomo-modes">
+          <button class="active" data-mins="25">🍅 25m</button>
+          <button data-mins="50">⚡ 50m</button>
+          <button data-mins="5">☕ 5m</button>
+        </div>
+        <span class="pomo-count" id="pomoCount">🍅 已完成 0</span>
+      </div>
+      <div class="pomo-body">
+        <div class="clock" id="pomoClock">25:00</div>
+        <div class="pomo-btns">
+          <button class="btn-primary" id="pomoStart">开始</button>
+          <button class="btn-ghost" id="pomoReset" title="重置">↺</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="glass studio-card">
+      <div class="studio-tabs">
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="mixer">🎛️ 声音混音</button>
+          <button class="tab-btn" data-tab="todo">📝 自习清单</button>
+        </div>
+        <button class="audio-btn" id="masterBtn">▶ 开启环境音</button>
+      </div>
+
+      <div class="tab-panel active" id="panel-mixer">
+        <canvas id="vizCanvas" width="330" height="34"></canvas>
+        <div class="preset-row">
+          <button class="preset-chip" data-mix="aurora">🌌 极光 Lo-Fi</button>
+          <button class="preset-chip" data-mix="fireplace">🔥 雪夜暖炉</button>
+          <button class="preset-chip" data-mix="rain">🌧️ 窗外细雨</button>
+        </div>
+
+        <div class="ch">
+          <div class="ch-top"><span>🎹 混响 Rhodes 氛围和弦</span><span id="vPad">55%</span></div>
+          <input type="range" id="sPad" min="0" max="100" value="55" />
+        </div>
+        <div class="ch">
+          <div class="ch-top"><span>🔥 暖炉壁炉（含木柴噼啪）</span><span id="vFire">48%</span></div>
+          <input type="range" id="sFire" min="0" max="100" value="48" />
+        </div>
+        <div class="ch">
+          <div class="ch-top"><span>❄️ 阿尔卑斯山风</span><span id="vWind">32%</span></div>
+          <input type="range" id="sWind" min="0" max="100" value="32" />
+        </div>
+        <div class="ch">
+          <div class="ch-top"><span>🌧️ 屋檐细雨</span><span id="vRain">20%</span></div>
+          <input type="range" id="sRain" min="0" max="100" value="20" />
+        </div>
+        <div class="ch">
+          <div class="ch-top"><span>💿 黑胶底噪 / 粉红噪</span><span id="vPink">22%</span></div>
+          <input type="range" id="sPink" min="0" max="100" value="22" />
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-todo">
+        <form class="todo-form" id="todoForm">
+          <input class="todo-input" id="todoInput" placeholder="记下今晚要搞定的目标…" maxlength="42" />
+          <button class="todo-add" type="submit">+</button>
+        </form>
+        <div class="todo-list" id="todoList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<button class="zen-wake" id="zenWake">👁️ 恢复控制面板 (H)</button>
+
+<script>
+const bgStage = document.getElementById('bgStage');
+const bgMap = {
+  aurora: document.getElementById('bgAurora'),
+  sunset: document.getElementById('bgSunset'),
+  day:    document.getElementById('bgDay')
+};
+const captions = {
+  aurora: '极光雪夜 · 戴上耳机，和企鹅一起专注',
+  sunset: '粉霞暮色 · 晚风轻吹，热茶刚好',
+  day:    '晴空雪峰 · 翻开笔记，元气满满的一天'
+};
+
+let sceneMode = 'aurora';
+function resolveTheme() {
+  if (sceneMode !== 'auto') return sceneMode;
+  const h = new Date().getHours();
+  if (h >= 7 && h < 16) return 'day';
+  if (h >= 16 && h < 19) return 'sunset';
+  return 'aurora';
+}
+function applyScene() {
+  const t = resolveTheme();
+  Object.entries(bgMap).forEach(([k, el]) => el.classList.toggle('active', k === t));
+  document.getElementById('sceneCaption').textContent = captions[t];
+}
+document.querySelectorAll('.scene-bar [data-scene]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.scene-bar [data-scene]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    sceneMode = btn.dataset.scene;
+    applyScene();
+  });
+});
+
+window.addEventListener('pointermove', (e) => {
+  const nx = (e.clientX / window.innerWidth - 0.5) * -14;
+  const ny = (e.clientY / window.innerHeight - 0.5) * -10;
+  bgStage.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0) scale(1.02)`;
+});
+
+function updateWallClock() {
+  const d = new Date();
+  document.getElementById('realClock').textContent =
+    String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  if (sceneMode === 'auto') applyScene();
+}
+updateWallClock();
+setInterval(updateWallClock, 15000);
+
+function toggleZen() { document.body.classList.toggle('zen-mode'); }
+document.getElementById('zenBtn').addEventListener('click', toggleZen);
+document.getElementById('zenWake').addEventListener('click', toggleZen);
+window.addEventListener('keydown', e => {
+  if ((e.key === 'h' || e.key === 'H') && document.activeElement.tagName !== 'INPUT') toggleZen();
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+const vfx = document.getElementById('vfxCanvas');
+const vctx = vfx.getContext('2d');
+let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+function resizeVfx() {
+  W = window.innerWidth; H = window.innerHeight;
+  vfx.width = W * DPR; vfx.height = H * DPR;
+  vctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+}
+window.addEventListener('resize', resizeVfx);
+resizeVfx();
+
+const snow = Array.from({ length: 145 }, (_, i) => {
+  const layer = i < 70 ? 0 : (i < 125 ? 1 : 2);
+  return {
+    layer,
+    x: Math.random(), y: Math.random(),
+    r: layer === 0 ? 0.9 + Math.random() * 1.1 : (layer === 1 ? 1.8 + Math.random() * 2.0 : 4.0 + Math.random() * 4.5),
+    vy: (layer === 0 ? 0.00035 : (layer === 1 ? 0.00075 : 0.0013)) * (0.7 + Math.random() * 0.7),
+    vx: (Math.random() - 0.5) * 0.0004,
+    phase: Math.random() * Math.PI * 2,
+    alpha: layer === 2 ? 0.22 + Math.random() * 0.16 : 0.5 + Math.random() * 0.4
+  };
+});
+
+let shootingStar = null;
+
+function renderVfx(now) {
+  requestAnimationFrame(renderVfx);
+  const t = now * 0.001;
+  const theme = resolveTheme();
+  vctx.clearRect(0, 0, W, H);
+
+  if (theme === 'aurora') {
+    vctx.save();
+    vctx.globalCompositeOperation = 'screen';
+    const shimmer = 0.06 + 0.045 * Math.sin(t * 0.65);
+    const g = vctx.createRadialGradient(W * 0.34, H * 0.22, 10, W * 0.34, H * 0.22, W * 0.36);
+    g.addColorStop(0, `rgba(52, 211, 153, ${shimmer})`);
+    g.addColorStop(0.55, `rgba(56, 189, 248, ${shimmer * 0.65})`);
+    g.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    vctx.fillStyle = g;
+    vctx.fillRect(0, 0, W, H * 0.65);
+
+    if (!shootingStar && Math.random() < 0.004) {
+      shootingStar = { x: W * (0.1 + Math.random() * 0.45), y: H * (0.05 + Math.random() * 0.18), vx: 9, vy: 3.5, life: 1.0 };
+    }
+    if (shootingStar) {
+      vctx.strokeStyle = `rgba(224, 242, 254, ${shootingStar.life * 0.85})`;
+      vctx.lineWidth = 1.8;
+      vctx.beginPath();
+      vctx.moveTo(shootingStar.x, shootingStar.y);
+      vctx.lineTo(shootingStar.x - shootingStar.vx * 5, shootingStar.y - shootingStar.vy * 5);
+      vctx.stroke();
+      shootingStar.x += shootingStar.vx;
+      shootingStar.y += shootingStar.vy;
+      shootingStar.life -= 0.032;
+      if (shootingStar.life <= 0) shootingStar = null;
+    }
+    vctx.restore();
+  }
+
+  if (theme !== 'day') {
+    vctx.save();
+    vctx.globalCompositeOperation = 'screen';
+    const pulse = 0.065 + 0.025 * Math.sin(t * 2.2) + 0.015 * Math.sin(t * 5.7);
+    const wg = vctx.createRadialGradient(W * 0.74, H * 0.48, 10, W * 0.74, H * 0.48, W * 0.24);
+    wg.addColorStop(0, `rgba(251, 191, 36, ${pulse})`);
+    wg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    vctx.fillStyle = wg;
+    vctx.fillRect(W * 0.45, H * 0.15, W * 0.55, H * 0.75);
+    vctx.restore();
+  }
+
+  const windForce = Number(document.getElementById('sWind').value) / 100;
+  for (const f of snow) {
+    f.y += f.vy * (0.75 + windForce * 0.8);
+    f.x += f.vx + Math.sin(t * (0.7 + f.layer * 0.3) + f.phase) * 0.00028 + windForce * 0.00065;
+    if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+    if (f.x > 1.03) f.x = -0.03;
+    if (f.x < -0.03) f.x = 1.03;
+
+    const sx = f.x * W, sy = f.y * H;
+    if (f.layer === 2) {
+      const bg = vctx.createRadialGradient(sx, sy, 0, sx, sy, f.r);
+      bg.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
+      bg.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      vctx.fillStyle = bg;
+      vctx.beginPath(); vctx.arc(sx, sy, f.r, 0, Math.PI * 2); vctx.fill();
+    } else {
+      vctx.fillStyle = `rgba(240, 249, 255, ${f.alpha})`;
+      vctx.beginPath(); vctx.arc(sx, sy, f.r, 0, Math.PI * 2); vctx.fill();
+    }
+  }
+}
+requestAnimationFrame(renderVfx);
+
+let audioCtx = null, playing = false, analyser = null;
+const G = {};
+const vizCanvas = document.getElementById('vizCanvas');
+const vizCtx = vizCanvas.getContext('2d');
+
+function makeNoiseBuffer(ctx, type = 'pink', secs = 5) {
+  const len = ctx.sampleRate * secs;
+  const buf = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const out = buf.getChannelData(ch);
+    let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0, last=0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      if (type === 'white') out[i] = w * 0.4;
+      else if (type === 'brown') { out[i] = (last + 0.02 * w) / 1.02; last = out[i]; out[i] *= 2.8; }
+      else {
+        b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759;
+        b2 = 0.96900*b2 + w*0.1538520; b3 = 0.86650*b3 + w*0.3104856;
+        b4 = 0.55000*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.0168980;
+        out[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.09; b6 = w*0.115926;
+      }
+    }
+  }
+  return buf;
+}
+
+function makeReverbIR(ctx, duration = 2.8, decay = 2.6) {
+  const len = Math.floor(ctx.sampleRate * duration);
+  const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = ir.getChannelData(ch);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+  }
+  return ir;
+}
+
+function initStudioAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  const master = audioCtx.createGain();
+  master.gain.value = 0.8;
+  analyser = audioCtx.createAnalyser();
+  analyser.fftSize = 64;
+  master.connect(analyser).connect(audioCtx.destination);
+  G.master = master;
+
+  const convolver = audioCtx.createConvolver();
+  convolver.buffer = makeReverbIR(audioCtx, 3.0, 2.5);
+  const reverbMix = audioCtx.createGain();
+  reverbMix.gain.value = 0.45;
+  convolver.connect(reverbMix).connect(master);
+
+  const pink = makeNoiseBuffer(audioCtx, 'pink', 5);
+  const brown = makeNoiseBuffer(audioCtx, 'brown', 5);
+  const white = makeNoiseBuffer(audioCtx, 'white', 4);
+  const loop = (b) => { const s = audioCtx.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; };
+
+  const rainF = audioCtx.createBiquadFilter(); rainF.type = 'bandpass'; rainF.frequency.value = 1350; rainF.Q.value = 0.5;
+  G.rain = audioCtx.createGain(); G.rain.gain.value = 0;
+  loop(white).connect(rainF).connect(G.rain).connect(master);
+
+  const windF = audioCtx.createBiquadFilter(); windF.type = 'bandpass'; windF.frequency.value = 390; windF.Q.value = 3.0;
+  const lfo = audioCtx.createOscillator(), lfoG = audioCtx.createGain();
+  lfo.frequency.value = 0.09; lfoG.gain.value = 190;
+  lfo.connect(lfoG).connect(windF.frequency); lfo.start();
+  G.wind = audioCtx.createGain(); G.wind.gain.value = 0;
+  loop(pink).connect(windF).connect(G.wind).connect(master);
+
+  const fireF = audioCtx.createBiquadFilter(); fireF.type = 'lowpass'; fireF.frequency.value = 240;
+  G.fire = audioCtx.createGain(); G.fire.gain.value = 0;
+  loop(brown).connect(fireF).connect(G.fire).connect(master);
+
+  const pinkF = audioCtx.createBiquadFilter(); pinkF.type = 'lowpass'; pinkF.frequency.value = 1600;
+  G.pink = audioCtx.createGain(); G.pink.gain.value = 0;
+  loop(pink).connect(pinkF).connect(G.pink).connect(master);
+
+  const padLP = audioCtx.createBiquadFilter(); padLP.type = 'lowpass'; padLP.frequency.value = 1150;
+  G.pad = audioCtx.createGain(); G.pad.gain.value = 0;
+  padLP.connect(G.pad);
+  G.pad.connect(master);
+  G.pad.connect(convolver);
+  G.padBus = padLP;
+
+  setInterval(() => {
+    if (!playing) return;
+    const now = audioCtx.currentTime;
+    if (G.fire.gain.value > 0.02 && Math.random() < 0.45) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'triangle'; o.frequency.setValueAtTime(1400 + Math.random() * 3200, now);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(G.fire.gain.value * (0.05 + Math.random() * 0.13), now + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.025 + Math.random() * 0.03);
+      o.connect(g).connect(master); o.start(now); o.stop(now + 0.07);
+    }
+    if (G.pink.gain.value > 0.02 && Math.random() < 0.28) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine'; o.frequency.value = 3800 + Math.random() * 2500;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(G.pink.gain.value * 0.04, now + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.012);
+      o.connect(g).connect(master); o.start(now); o.stop(now + 0.02);
+    }
+  }, 160);
+
+  const prog = [
+    [174.61, 220.00, 261.63, 329.63, 392.00],
+    [164.81, 196.00, 246.94, 293.66, 392.00],
+    [146.83, 174.61, 220.00, 261.63, 329.63],
+    [130.81, 196.00, 246.94, 293.66, 329.63]
+  ];
+  let step = 0;
+  function triggerChord() {
+    if (!playing || G.pad.gain.value < 0.01) return;
+    const notes = prog[step++ % prog.length];
+    const now = audioCtx.currentTime;
+    notes.forEach((freq, i) => {
+      const start = now + i * 0.085;
+      const o1 = audioCtx.createOscillator(), o2 = audioCtx.createOscillator(), ng = audioCtx.createGain();
+      o1.type = 'sine'; o1.frequency.value = freq;
+      o2.type = 'triangle'; o2.frequency.value = freq * 2.0;
+      const g2 = audioCtx.createGain(); g2.gain.value = 0.14;
+      ng.gain.setValueAtTime(0.0001, start);
+      ng.gain.linearRampToValueAtTime(0.055, start + 0.14);
+      ng.gain.exponentialRampToValueAtTime(0.018, start + 2.2);
+      ng.gain.exponentialRampToValueAtTime(0.0001, start + 5.2);
+      o1.connect(ng); o2.connect(g2).connect(ng);
+      ng.connect(G.padBus);
+      o1.start(start); o2.start(start);
+      o1.stop(start + 5.4); o2.stop(start + 5.4);
+    });
+  }
+  setInterval(triggerChord, 5000);
+  triggerChord();
+}
+
+function syncMix() {
+  const vals = {
+    pad:  Number(document.getElementById('sPad').value),
+    fire: Number(document.getElementById('sFire').value),
+    wind: Number(document.getElementById('sWind').value),
+    rain: Number(document.getElementById('sRain').value),
+    pink: Number(document.getElementById('sPink').value)
+  };
+  document.getElementById('vPad').textContent  = vals.pad + '%';
+  document.getElementById('vFire').textContent = vals.fire + '%';
+  document.getElementById('vWind').textContent = vals.wind + '%';
+  document.getElementById('vRain').textContent = vals.rain + '%';
+  document.getElementById('vPink').textContent = vals.pink + '%';
+
+  if (!audioCtx || !playing) return;
+  const now = audioCtx.currentTime;
+  G.pad.gain.setTargetAtTime((vals.pad / 100) * 0.9, now, 0.08);
+  G.fire.gain.setTargetAtTime((vals.fire / 100) * 0.55, now, 0.08);
+  G.wind.gain.setTargetAtTime((vals.wind / 100) * 0.42, now, 0.08);
+  G.rain.gain.setTargetAtTime((vals.rain / 100) * 0.25, now, 0.08);
+  G.pink.gain.setTargetAtTime((vals.pink / 100) * 0.24, now, 0.08);
+}
+
+['sPad', 'sFire', 'sWind', 'sRain', 'sPink'].forEach(id => document.getElementById(id).addEventListener('input', syncMix));
+
+const masterBtn = document.getElementById('masterBtn');
+masterBtn.addEventListener('click', () => {
+  initStudioAudio();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  playing = !playing;
+  masterBtn.textContent = playing ? '🔊 播放中' : '▶ 开启环境音';
+  masterBtn.classList.toggle('playing', playing);
+  if (playing) syncMix();
+  else {
+    const now = audioCtx.currentTime;
+    ['pad', 'fire', 'wind', 'rain', 'pink'].forEach(k => G[k].gain.setTargetAtTime(0, now, 0.08));
+  }
+});
+
+const presets = {
+  aurora:    { sPad: 65, sFire: 28, sWind: 45, sRain: 0,  sPink: 22 },
+  fireplace: { sPad: 38, sFire: 78, sWind: 35, sRain: 15, sPink: 18 },
+  rain:      { sPad: 42, sFire: 22, sWind: 18, sRain: 75, sPink: 20 }
+};
+document.querySelectorAll('.preset-chip').forEach(btn => {
+  btn.addEventListener('click', () => {
+    Object.entries(presets[btn.dataset.mix]).forEach(([k, v]) => { document.getElementById(k).value = v; });
+    if (!playing) masterBtn.click();
+    else syncMix();
+  });
+});
+
+const vizBins = new Uint8Array(32);
+function drawViz() {
+  requestAnimationFrame(drawViz);
+  const w = vizCanvas.width, h = vizCanvas.height;
+  vizCtx.clearRect(0, 0, w, h);
+  if (analyser && playing) analyser.getByteFrequencyData(vizBins);
+  else vizBins.fill(4);
+
+  const count = 24, bw = w / count;
+  for (let i = 0; i < count; i++) {
+    const v = playing ? vizBins[i] / 255 : 0.08 + 0.04 * Math.sin(performance.now() * 0.003 + i * 0.5);
+    const bh = Math.max(3, v * (h - 6));
+    const grad = vizCtx.createLinearGradient(0, h - bh, 0, h);
+    grad.addColorStop(0, '#38bdf8');
+    grad.addColorStop(1, '#34d399');
+    vizCtx.fillStyle = playing ? grad : 'rgba(148,163,184,0.28)';
+    vizCtx.beginPath();
+    if (vizCtx.roundRect) vizCtx.roundRect(i * bw + 2, h - bh - 2, bw - 4, bh, 3);
+    else vizCtx.rect(i * bw + 2, h - bh - 2, bw - 4, bh);
+    vizCtx.fill();
+  }
+}
+drawViz();
+
+let baseMins = 25, remSec = 25 * 60, running = false, pTimer = null;
+let doneCount = Number(localStorage.getItem('penguin_pomo_count') || '0');
+const clockEl = document.getElementById('pomoClock');
+const startBtn = document.getElementById('pomoStart');
+
+function renderPomo() {
+  clockEl.textContent = String(Math.floor(remSec / 60)).padStart(2, '0') + ':' + String(remSec % 60).padStart(2, '0');
+  document.getElementById('pomoCount').textContent = `🍅 已完成 ${doneCount}`;
+}
+renderPomo();
+
+document.querySelectorAll('.pomo-modes button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.pomo-modes button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    baseMins = Number(btn.dataset.mins); remSec = baseMins * 60;
+    running = false; clearInterval(pTimer); startBtn.textContent = '开始';
+    renderPomo();
+  });
+});
+
+startBtn.addEventListener('click', () => {
+  running = !running;
+  startBtn.textContent = running ? '暂停' : '继续';
+  if (running) {
+    pTimer = setInterval(() => {
+      remSec--;
+      if (remSec <= 0) {
+        clearInterval(pTimer); running = false; remSec = baseMins * 60; startBtn.textContent = '开始';
+        if (baseMins >= 20) { doneCount++; localStorage.setItem('penguin_pomo_count', String(doneCount)); }
+        renderPomo();
+      } else renderPomo();
+    }, 1000);
+  } else clearInterval(pTimer);
+});
+document.getElementById('pomoReset').addEventListener('click', () => {
+  clearInterval(pTimer); running = false; remSec = baseMins * 60; startBtn.textContent = '开始'; renderPomo();
+});
+
+const todoList = document.getElementById('todoList');
+let todos = JSON.parse(localStorage.getItem('penguin_focus_todos') || 'null') || [
+  { text: '整理电力电子开卷速查笔记', done: false },
+  { text: '刷完一套历年回忆卷', done: false },
+  { text: '听着极光 Lo-Fi 放空一会儿', done: true }
+];
+function renderTodos() {
+  localStorage.setItem('penguin_focus_todos', JSON.stringify(todos));
+  todoList.innerHTML = '';
+  todos.forEach((it, idx) => {
+    const el = document.createElement('div');
+    el.className = 'todo-item' + (it.done ? ' done' : '');
+    el.innerHTML = `<label class="todo-left"><input type="checkbox" ${it.done ? 'checked' : ''} /><span></span></label><button class="todo-del">✕</button>`;
+    el.querySelector('span').textContent = it.text;
+    el.querySelector('input').addEventListener('change', () => { todos[idx].done = !todos[idx].done; renderTodos(); });
+    el.querySelector('.todo-del').addEventListener('click', () => { todos.splice(idx, 1); renderTodos(); });
+    todoList.appendChild(el);
+  });
+}
+renderTodos();
+document.getElementById('todoForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const inp = document.getElementById('todoInput');
+  if (!inp.value.trim()) return;
+  todos.unshift({ text: inp.value.trim(), done: false });
+  inp.value = ''; renderTodos();
+});
+</script>
+</body>
+</html>
