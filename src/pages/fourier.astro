@@ -1,0 +1,479 @@
+---
+import MainGridLayout from "../layouts/MainGridLayout.astro";
+---
+
+<MainGridLayout title="傅里叶级数画万物" description="复离散傅里叶变换 X(k) 互动展厅：用旋转圆实时绘制飞翔企鹅与任意手绘图形">
+    <div class="card-base px-5 sm:px-7 py-5 w-full mb-4" id="fourier-root">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div>
+                <h1 class="text-xl sm:text-2xl font-bold text-black/90 dark:text-white/90 flex items-center gap-2">
+                    <span>🌀 傅里叶级数画万物</span>
+                </h1>
+                <p class="text-xs sm:text-sm text-black/55 dark:text-white/55 mt-0.5">
+                    复离散傅里叶变换 X(k) · 预设图形或直接在画布上按住手绘一笔，松手立刻分解成旋转圆
+                </p>
+            </div>
+            <div class="flex flex-wrap gap-1.5" id="fourier-presets">
+                <button type="button" data-preset="penguin" class="fourier-btn active">🐧 飞翔企鹅</button>
+                <button type="button" data-preset="mountain" class="fourier-btn">🏔️ 雪山</button>
+                <button type="button" data-preset="bolt" class="fourier-btn">⚡ 闪电</button>
+                <button type="button" data-preset="heart" class="fourier-btn">💫 心形</button>
+                <button type="button" data-preset="draw" class="fourier-btn">✍️ 自由手绘</button>
+            </div>
+        </div>
+
+        <!-- Canvas Stage -->
+        <div class="relative w-full rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#070b14]" style="height: clamp(360px, 58vh, 560px);">
+            <canvas id="fourier-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+            <div id="fourier-tip" class="pointer-events-none absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full text-[11px] bg-sky-500/15 text-sky-300 border border-sky-400/30 backdrop-blur-md whitespace-nowrap transition-opacity duration-300">
+                💡 直接在画布上按住拖拽手绘，松手瞬间启动 DFT 分解
+            </div>
+            <!-- Spectrum overlay -->
+            <div class="pointer-events-none hidden sm:block absolute bottom-3 right-3 rounded-xl px-3 py-2 bg-slate-900/75 border border-white/10 backdrop-blur-md w-[210px]">
+                <div class="flex items-center justify-between text-[10px] text-slate-400 mb-1">
+                    <span>频谱幅值 |X(k)|</span>
+                    <span id="fourier-phase" class="font-mono text-sky-400">t = 0.00π</span>
+                </div>
+                <canvas id="fourier-spec" width="186" height="42" class="w-full h-[42px] block"></canvas>
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-5 flex-1 min-w-[240px]">
+                <label class="flex flex-col gap-1 flex-1 min-w-[140px]">
+                    <span class="flex justify-between text-xs text-black/60 dark:text-white/60">
+                        <span>谐波阶数 N</span>
+                        <strong id="fourier-n-val" class="text-[var(--primary)] tabular-nums">80 / 180</strong>
+                    </span>
+                    <input id="fourier-n" type="range" min="1" max="180" value="80" class="w-full accent-[var(--primary)] cursor-pointer" />
+                </label>
+                <label class="flex flex-col gap-1 w-[130px]">
+                    <span class="flex justify-between text-xs text-black/60 dark:text-white/60">
+                        <span>绘制速度</span>
+                        <strong id="fourier-spd-val" class="text-[var(--primary)] tabular-nums">1.0x</strong>
+                    </span>
+                    <input id="fourier-spd" type="range" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full accent-[var(--primary)] cursor-pointer" />
+                </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" id="fourier-circles" class="fourier-pill on">圆环</button>
+                <button type="button" id="fourier-ghost" class="fourier-pill on">原图虚线</button>
+                <button type="button" id="fourier-rainbow" class="fourier-pill">彩虹轨迹</button>
+                <button type="button" id="fourier-pause" class="fourier-pill">⏸ 暂停</button>
+                <button type="button" id="fourier-reset" class="fourier-pill">↺ 重绘</button>
+            </div>
+        </div>
+    </div>
+</MainGridLayout>
+
+<style>
+    .fourier-btn {
+        font-size: 0.78rem;
+        font-weight: 600;
+        padding: 0.35rem 0.72rem;
+        border-radius: 0.65rem;
+        background: var(--btn-regular-bg);
+        color: var(--btn-content);
+        transition: all 0.16s ease;
+        cursor: pointer;
+    }
+    .fourier-btn:hover {
+        background: var(--btn-regular-bg-hover);
+    }
+    .fourier-btn.active {
+        background: var(--primary);
+        color: #fff;
+    }
+    .fourier-pill {
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.32rem 0.68rem;
+        border-radius: 999px;
+        border: 1px solid rgba(128, 128, 128, 0.22);
+        color: inherit;
+        opacity: 0.72;
+        transition: all 0.16s ease;
+        cursor: pointer;
+    }
+    .fourier-pill:hover {
+        opacity: 1;
+        border-color: var(--primary);
+    }
+    .fourier-pill.on {
+        opacity: 1;
+        border-color: var(--primary);
+        background: var(--btn-regular-bg);
+        color: var(--primary);
+    }
+</style>
+
+<script is:inline data-swup-reload-script>
+(function () {
+    function initFourierLab() {
+        const root = document.getElementById('fourier-root');
+        const canvas = document.getElementById('fourier-canvas');
+        if (!root || !canvas) return;
+        if (root.dataset.fourierBound === '1') return;
+        root.dataset.fourierBound = '1';
+
+        const ctx = canvas.getContext('2d');
+        const specCanvas = document.getElementById('fourier-spec');
+        const specCtx = specCanvas ? specCanvas.getContext('2d') : null;
+        const nSlider = document.getElementById('fourier-n');
+        const nVal = document.getElementById('fourier-n-val');
+        const spdSlider = document.getElementById('fourier-spd');
+        const spdVal = document.getElementById('fourier-spd-val');
+        const phaseEl = document.getElementById('fourier-phase');
+        const tipEl = document.getElementById('fourier-tip');
+
+        let W = 0, H = 0, DPR = Math.min(window.devicePixelRatio || 1, 2);
+        let rafId = 0;
+        let destroyed = false;
+
+        function resize() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            W = Math.max(200, rect.width);
+            H = Math.max(200, rect.height);
+            canvas.width = Math.round(W * DPR);
+            canvas.height = Math.round(H * DPR);
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+        resize();
+        const ro = new ResizeObserver(resize);
+        ro.observe(canvas.parentElement);
+
+        function normalizePoints(pts) {
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            for (const [x, y] of pts) {
+                if (x < minX) minX = x; if (x > maxX) maxX = x;
+                if (y < minY) minY = y; if (y > maxY) maxY = y;
+            }
+            const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+            const scale = 2.0 / Math.max(maxX - minX, maxY - minY, 1e-4);
+            return pts.map(([x, y]) => [(x - cx) * scale, (y - cy) * scale]);
+        }
+
+        function resampleClosed(pts, count) {
+            const dense = [], n = pts.length, steps = 10;
+            for (let i = 0; i < n; i++) {
+                const p0 = pts[(i - 1 + n) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+                for (let s = 0; s < steps; s++) {
+                    const t = s / steps, t2 = t * t, t3 = t2 * t;
+                    const x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3);
+                    const y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3);
+                    dense.push([x, y]);
+                }
+            }
+            const dists = [0]; let total = 0;
+            for (let i = 1; i <= dense.length; i++) {
+                const a = dense[i - 1], b = dense[i % dense.length];
+                total += Math.hypot(b[0] - a[0], b[1] - a[1]);
+                dists.push(total);
+            }
+            const out = []; let idx = 0;
+            for (let k = 0; k < count; k++) {
+                const target = (k / count) * total;
+                while (idx < dense.length - 1 && dists[idx + 1] < target) idx++;
+                const seg = Math.max(1e-6, dists[idx + 1] - dists[idx]);
+                const r = (target - dists[idx]) / seg;
+                const a = dense[idx], b = dense[(idx + 1) % dense.length];
+                out.push([a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r]);
+            }
+            return normalizePoints(out);
+        }
+
+        function getPreset(name) {
+            if (name === 'penguin') {
+                return resampleClosed([
+                    [0, -95], [22, -92], [38, -76], [42, -58], [62, -52], [43, -43],
+                    [44, -26], [82, -48], [108, -36], [96, -12], [62, 6],
+                    [56, 36], [48, 66], [30, 86], [38, 98], [14, 98], [10, 88],
+                    [-10, 88], [-14, 98], [-38, 98], [-30, 86], [-48, 66], [-56, 36],
+                    [-62, 6], [-96, -12], [-108, -36], [-82, -48], [-44, -26],
+                    [-42, -58], [-36, -78], [-20, -92]
+                ], 180);
+            }
+            if (name === 'mountain') {
+                return resampleClosed([
+                    [-110, 25], [-75, -35], [-55, -10], [-25, -75], [-8, -50],
+                    [18, -95], [45, -25], [68, -55], [110, 25],
+                    [85, 36], [48, 30], [22, 52], [-12, 34], [-48, 48], [-82, 34]
+                ], 160);
+            }
+            if (name === 'bolt') {
+                const raw = [[18, -100], [-52, 8], [-6, 8], [-34, 100], [58, -12], [8, -12]];
+                const sub = [];
+                for (let i = 0; i < raw.length; i++) {
+                    const a = raw[i], b = raw[(i + 1) % raw.length];
+                    for (let k = 0; k < 24; k++) {
+                        const t = k / 24;
+                        sub.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+                    }
+                }
+                return normalizePoints(sub);
+            }
+            const pts = [];
+            for (let i = 0; i < 160; i++) {
+                const t = (i / 160) * Math.PI * 2;
+                pts.push([
+                    16 * Math.pow(Math.sin(t), 3),
+                    -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))
+                ]);
+            }
+            return normalizePoints(pts);
+        }
+
+        function computeDFT(points) {
+            const N = points.length, X = [];
+            for (let k = 0; k < N; k++) {
+                const freq = k <= N / 2 ? k : k - N;
+                let re = 0, im = 0;
+                for (let n = 0; n < N; n++) {
+                    const phi = (2 * Math.PI * freq * n) / N;
+                    const c = Math.cos(phi), s = Math.sin(phi);
+                    re += points[n][0] * c + points[n][1] * s;
+                    im += points[n][1] * c - points[n][0] * s;
+                }
+                re /= N; im /= N;
+                X.push({ freq, amp: Math.hypot(re, im), phase: Math.atan2(im, re) });
+            }
+            X.sort((a, b) => b.amp - a.amp);
+            return X;
+        }
+
+        let currentPts = [], fourier = [], trail = [];
+        let time = 0, speed = 1.0, maxN = 80;
+        let showCircles = true, showGhost = true, rainbow = false, paused = false;
+        let isDrawing = false, rawDraw = [];
+
+        function drawSpec() {
+            if (!specCtx) return;
+            const w = specCanvas.width, h = specCanvas.height;
+            specCtx.clearRect(0, 0, w, h);
+            const bars = fourier.slice(0, 26);
+            const maxA = Math.max(...bars.map(b => b.amp), 1e-4);
+            const bw = w / bars.length;
+            bars.forEach((b, i) => {
+                const bh = Math.max(2, (b.amp / maxA) * (h - 4));
+                specCtx.fillStyle = i < maxN ? '#38bdf8' : 'rgba(148,163,184,0.22)';
+                specCtx.fillRect(i * bw + 1, h - bh, Math.max(2, bw - 2), bh);
+            });
+        }
+
+        function loadShape(pts) {
+            currentPts = pts;
+            fourier = computeDFT(pts);
+            nSlider.max = String(fourier.length);
+            maxN = Math.min(Math.max(24, Math.round(fourier.length * 0.65)), fourier.length);
+            nSlider.value = String(maxN);
+            nVal.textContent = `${maxN} / ${fourier.length}`;
+            time = 0; trail = [];
+            drawSpec();
+        }
+
+        root.querySelectorAll('#fourier-presets button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                root.querySelectorAll('#fourier-presets button').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                if (btn.dataset.preset === 'draw') {
+                    tipEl.textContent = '✍️ 现在直接在画布上拖动鼠标/手指画一笔，松手瞬间启动 DFT 分解！';
+                    tipEl.style.opacity = '1';
+                    trail = [];
+                } else {
+                    tipEl.textContent = '💡 直接在画布上按住拖拽手绘，松手瞬间启动 DFT 分解';
+                    loadShape(getPreset(btn.dataset.preset));
+                }
+            });
+        });
+
+        nSlider.addEventListener('input', () => {
+            maxN = Number(nSlider.value);
+            nVal.textContent = `${maxN} / ${fourier.length}`;
+            trail = []; drawSpec();
+        });
+        spdSlider.addEventListener('input', () => {
+            speed = Number(spdSlider.value);
+            spdVal.textContent = `${speed.toFixed(1)}x`;
+        });
+        document.getElementById('fourier-circles').addEventListener('click', function () {
+            showCircles = !showCircles; this.classList.toggle('on', showCircles);
+        });
+        document.getElementById('fourier-ghost').addEventListener('click', function () {
+            showGhost = !showGhost; this.classList.toggle('on', showGhost);
+        });
+        document.getElementById('fourier-rainbow').addEventListener('click', function () {
+            rainbow = !rainbow; this.classList.toggle('on', rainbow);
+        });
+        document.getElementById('fourier-pause').addEventListener('click', function () {
+            paused = !paused;
+            this.textContent = paused ? '▶ 继续' : '⏸ 暂停';
+            this.classList.toggle('on', paused);
+        });
+        document.getElementById('fourier-reset').addEventListener('click', () => { time = 0; trail = []; });
+
+        function getView() {
+            return { cx: W / 2, cy: H / 2, scale: Math.min(W, H) * 0.36 };
+        }
+        function localXY(e) {
+            const r = canvas.getBoundingClientRect();
+            return [e.clientX - r.left, e.clientY - r.top];
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            isDrawing = true;
+            rawDraw = [localXY(e)];
+            canvas.setPointerCapture(e.pointerId);
+            root.querySelectorAll('#fourier-presets button').forEach(b => b.classList.remove('active'));
+            const dBtn = root.querySelector('#fourier-presets button[data-preset="draw"]');
+            if (dBtn) dBtn.classList.add('active');
+            tipEl.style.opacity = '0.2';
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDrawing) return;
+            const p = localXY(e), last = rawDraw[rawDraw.length - 1];
+            if (Math.hypot(p[0] - last[0], p[1] - last[1]) > 4) rawDraw.push(p);
+        });
+        function endDraw() {
+            if (!isDrawing) return;
+            isDrawing = false;
+            if (rawDraw.length >= 6) {
+                const { cx, cy, scale } = getView();
+                const rel = rawDraw.map(([x, y]) => [(x - cx) / scale, (y - cy) / scale]);
+                const closed = Math.hypot(rawDraw[0][0] - rawDraw[rawDraw.length - 1][0], rawDraw[0][1] - rawDraw[rawDraw.length - 1][1]) < 50;
+                const base = closed ? rel : [...rel, ...[...rel].reverse().slice(1)];
+                const targetN = Math.min(180, Math.max(80, base.length));
+                const sampled = [];
+                for (let i = 0; i < targetN; i++) {
+                    const f = (i / targetN) * base.length;
+                    const idx = Math.floor(f) % base.length, nxt = (idx + 1) % base.length, r = f - Math.floor(f);
+                    sampled.push([base[idx][0] + (base[nxt][0] - base[idx][0]) * r, base[idx][1] + (base[nxt][1] - base[idx][1]) * r]);
+                }
+                currentPts = sampled;
+                fourier = computeDFT(sampled);
+                nSlider.max = String(fourier.length);
+                maxN = Math.min(Math.round(fourier.length * 0.75), fourier.length);
+                nSlider.value = String(maxN);
+                nVal.textContent = `${maxN} / ${fourier.length}`;
+                time = 0; trail = []; paused = false;
+                document.getElementById('fourier-pause').textContent = '⏸ 暂停';
+                document.getElementById('fourier-pause').classList.remove('on');
+                drawSpec();
+            }
+        }
+        canvas.addEventListener('pointerup', endDraw);
+        canvas.addEventListener('pointercancel', endDraw);
+
+        function loop() {
+            if (destroyed || !document.body.contains(canvas)) {
+                ro.disconnect();
+                return;
+            }
+            rafId = requestAnimationFrame(loop);
+            ctx.clearRect(0, 0, W, H);
+
+            // Subtle engineering grid
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.055)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let gx = (W / 2) % 36; gx < W; gx += 36) { ctx.moveTo(gx, 0); ctx.lineTo(gx, H); }
+            for (let gy = (H / 2) % 36; gy < H; gy += 36) { ctx.moveTo(0, gy); ctx.lineTo(W, gy); }
+            ctx.stroke();
+
+            const { cx, cy, scale } = getView();
+            if (isDrawing) {
+                if (rawDraw.length > 1) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.moveTo(rawDraw[0][0], rawDraw[0][1]);
+                    for (let i = 1; i < rawDraw.length; i++) ctx.lineTo(rawDraw[i][0], rawDraw[i][1]);
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.8; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                    ctx.shadowColor = 'rgba(56,189,248,0.85)'; ctx.shadowBlur = 12;
+                    ctx.stroke(); ctx.restore();
+                }
+                return;
+            }
+            if (!fourier.length) return;
+
+            if (showGhost && currentPts.length > 2) {
+                ctx.save();
+                ctx.beginPath();
+                currentPts.forEach(([px, py], i) => {
+                    const sx = cx + px * scale, sy = cy + py * scale;
+                    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                });
+                ctx.closePath();
+                ctx.setLineDash([4, 6]);
+                ctx.strokeStyle = 'rgba(148,163,184,0.16)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke(); ctx.restore();
+            }
+
+            let x = cx, y = cy;
+            const count = Math.min(maxN, fourier.length);
+            for (let i = 0; i < count; i++) {
+                const { freq, amp, phase } = fourier[i];
+                const px = x, py = y, r = amp * scale, a = freq * time + phase;
+                x += r * Math.cos(a); y += r * Math.sin(a);
+                if (showCircles && r > 0.7) {
+                    ctx.beginPath();
+                    ctx.arc(px, py, r, 0, Math.PI * 2);
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${Math.min(0.32, 0.09 + (r / scale) * 0.4)})`;
+                    ctx.lineWidth = 1; ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(px, py); ctx.lineTo(x, y);
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.42)';
+                    ctx.lineWidth = 1; ctx.stroke();
+                }
+            }
+
+            if (!paused) {
+                trail.unshift([x, y, time]);
+                const maxLen = Math.max(fourier.length + 12, 240);
+                if (trail.length > maxLen) trail.pop();
+                time += ((2 * Math.PI) / Math.max(fourier.length, 140)) * speed;
+                if (time >= Math.PI * 2) time -= Math.PI * 2;
+            }
+            if (phaseEl) phaseEl.textContent = `t = ${(time / Math.PI).toFixed(2)}π`;
+
+            if (trail.length > 1) {
+                ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                if (rainbow) {
+                    for (let i = 0; i < trail.length - 1; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(trail[i][0], trail[i][1]); ctx.lineTo(trail[i + 1][0], trail[i + 1][1]);
+                        ctx.strokeStyle = `hsla(${(trail[i][2] / (Math.PI * 2)) * 360}, 90%, 62%, ${Math.max(0.08, 1 - i / trail.length)})`;
+                        ctx.lineWidth = 2.6; ctx.stroke();
+                    }
+                } else {
+                    ctx.beginPath();
+                    ctx.moveTo(trail[0][0], trail[0][1]);
+                    for (let i = 1; i < trail.length; i++) ctx.lineTo(trail[i][0], trail[i][1]);
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.6;
+                    ctx.shadowColor = 'rgba(56, 189, 248, 0.85)'; ctx.shadowBlur = 12;
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            ctx.save();
+            ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#f59e0b'; ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 12;
+            ctx.fill(); ctx.restore();
+        }
+
+        loadShape(getPreset('penguin'));
+        loop();
+    }
+
+    initFourierLab();
+    if (window.swup && window.swup.hooks) {
+        window.swup.hooks.on('page:view', initFourierLab);
+    } else {
+        document.addEventListener('swup:enable', function () {
+            if (window.swup && window.swup.hooks) window.swup.hooks.on('page:view', initFourierLab);
+        });
+    }
+})();
+</script>
