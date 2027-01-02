@@ -259,3 +259,136 @@
         background-color: var(--primary);
     }
 }
+
+/* ===== Card Spotlight Border Glow, Shimmer & Magnetic Feel ===== */
+@media (hover: hover) and (pointer: fine) {
+    .card-base:not(#navbar .card-base):not([data-pg-clone]) {
+        position: relative;
+        --mx: -999px;
+        --my: -999px;
+        --glow-op: 0;
+        transition:
+            transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+            background-color 0.25s ease;
+        will-change: transform;
+    }
+
+    .card-base.pg-mag-active {
+        transition:
+            transform 0.08s linear,
+            box-shadow 0.3s ease,
+            background-color 0.25s ease;
+        box-shadow:
+            0 14px 34px -12px rgba(14, 165, 233, 0.22),
+            0 4px 12px -4px rgba(15, 23, 42, 0.08);
+    }
+
+    :root.dark .card-base.pg-mag-active {
+        box-shadow:
+            0 16px 38px -12px rgba(56, 189, 248, 0.28),
+            0 6px 18px -6px rgba(0, 0, 0, 0.55);
+    }
+
+    /* 1. Cursor-tracking luminous border rim (Linear / Fluent Reveal style) */
+    .card-base:not(#navbar .card-base):not([data-pg-clone])::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        padding: 1.5px;
+        pointer-events: none;
+        z-index: 30;
+        opacity: var(--glow-op);
+        transition: opacity 0.28s ease;
+        background: radial-gradient(
+            320px circle at var(--mx) var(--my),
+            var(--primary),
+            rgba(56, 189, 248, 0.65) 35%,
+            rgba(168, 85, 247, 0.35) 62%,
+            transparent 82%
+        );
+        -webkit-mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+            linear-gradient(#fff 0 0) content-box,
+            linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+    }
+
+    /* 2. Soft ambient interior spotlight + diagonal shimmer sweep on hover */
+    .card-base:not(#navbar .card-base):not([data-pg-clone])::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 25;
+        opacity: var(--glow-op);
+        transition: opacity 0.3s ease;
+        background:
+            radial-gradient(
+                360px circle at var(--mx) var(--my),
+                rgba(56, 189, 248, 0.11),
+                rgba(168, 85, 247, 0.04) 42%,
+                transparent 72%
+            );
+    }
+
+    :root.dark .card-base:not(#navbar .card-base):not([data-pg-clone])::after {
+        background:
+            radial-gradient(
+                380px circle at var(--mx) var(--my),
+                rgba(56, 189, 248, 0.16),
+                rgba(168, 85, 247, 0.06) 44%,
+                transparent 74%
+            );
+    }
+
+    /* Flowing diagonal light streak on hover */
+    .pg-sheen-bar {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        z-index: 26;
+        overflow: hidden;
+    }
+    .pg-sheen-bar::before {
+        content: "";
+        position: absolute;
+        top: -20%;
+        left: -75%;
+        width: 52%;
+        height: 140%;
+        transform: skewX(-24deg);
+        background: linear-gradient(
+            90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.04) 25%,
+            rgba(186, 230, 253, 0.24) 50%,
+            rgba(255, 255, 255, 0.04) 75%,
+            transparent 100%
+        );
+        opacity: 0;
+    }
+    .card-base.pg-sheen-go > .pg-sheen-bar::before {
+        animation: pgCardSheen 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes pgCardSheen {
+        0%   { left: -75%; opacity: 0; }
+        18%  { opacity: 1; }
+        100% { left: 135%; opacity: 0; }
+    }
+
+    /* Magnetic pills & mini-buttons */
+    .pg-mag-pill {
+        transition: transform 0.24s cubic-bezier(0.22, 1.35, 0.36, 1);
+        will-change: transform;
+    }
+    .pg-mag-pill.pg-mag-pull {
+        transition: transform 0.06s linear;
+    }
+}
