@@ -1,0 +1,257 @@
+---
+import avatarImg from "../assets/images/demo-avatar.png";
+---
+
+<div id="pg-op-stage" class="pg-op-stage" aria-hidden="true">
+    <div class="pg-op-blade pg-op-b1" id="pg-op-b1"></div>
+    <div class="pg-op-blade pg-op-b2" id="pg-op-b2"></div>
+    <div class="pg-op-blade pg-op-b3" id="pg-op-b3"></div>
+    <div class="pg-op-blade pg-op-b4" id="pg-op-b4"></div>
+
+    <div class="pg-op-center">
+        <div class="pg-op-trail-stack">
+            <div class="pg-op-trail-card pg-op-ghost2" id="pg-op-tc2">
+                <img src={avatarImg.src} alt="" decoding="sync" />
+            </div>
+            <div class="pg-op-trail-card pg-op-ghost1" id="pg-op-tc1">
+                <img src={avatarImg.src} alt="" decoding="sync" />
+            </div>
+            <div class="pg-op-trail-card" id="pg-op-tc0">
+                <img src={avatarImg.src} alt="Furniss" decoding="sync" />
+            </div>
+        </div>
+        <div class="pg-op-title-mask">
+            <div class="pg-op-title" id="pg-op-title">FURNISS // 77</div>
+        </div>
+        <div class="pg-op-sub-mask">
+            <div class="pg-op-sub" id="pg-op-sub">FLYING PENGUIN · ZJU EE</div>
+        </div>
+    </div>
+
+    <div class="pg-op-counter" id="pg-op-counter">000</div>
+</div>
+
+<style is:global>
+    .pg-op-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        overflow: hidden;
+        pointer-events: auto;
+        user-select: none;
+    }
+    .pg-op-stage.pg-op-done {
+        display: none !important;
+        pointer-events: none;
+    }
+    .pg-op-blade {
+        position: absolute;
+        inset: -10%;
+        transform-origin: center;
+        will-change: clip-path, transform;
+    }
+    .pg-op-b1 {
+        background: #090d16;
+        z-index: 1;
+    }
+    .pg-op-b2 {
+        background: linear-gradient(135deg, #0284c7, #2563eb);
+        z-index: 2;
+        clip-path: polygon(-22% 0%, -22% 0%, -44% 100%, -44% 100%);
+    }
+    .pg-op-b3 {
+        background: linear-gradient(135deg, #38bdf8, #818cf8);
+        z-index: 3;
+        clip-path: polygon(-22% 0%, -22% 0%, -44% 100%, -44% 100%);
+    }
+    .pg-op-b4 {
+        background: #f8fafc;
+        z-index: 4;
+        clip-path: polygon(-22% 0%, -22% 0%, -44% 100%, -44% 100%);
+    }
+    .pg-op-center {
+        position: absolute;
+        inset: 0;
+        z-index: 6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        pointer-events: none;
+        padding: 16px;
+        text-align: center;
+    }
+    .pg-op-trail-stack {
+        position: relative;
+        width: 132px;
+        height: 132px;
+        margin-bottom: 20px;
+    }
+    .pg-op-trail-card {
+        position: absolute;
+        inset: 0;
+        border-radius: 26px;
+        overflow: hidden;
+        border: 2.5px solid rgba(255, 255, 255, 0.88);
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.36);
+        opacity: 0;
+        will-change: transform, opacity;
+    }
+    .pg-op-trail-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .pg-op-trail-card.pg-op-ghost1 {
+        filter: hue-rotate(-30deg) brightness(1.1);
+    }
+    .pg-op-trail-card.pg-op-ghost2 {
+        filter: hue-rotate(25deg) brightness(1.1);
+    }
+    .pg-op-title-mask {
+        overflow: hidden;
+        padding: 4px 12px;
+    }
+    .pg-op-title {
+        font-size: clamp(32px, 6vw, 64px);
+        font-weight: 900;
+        letter-spacing: 0.08em;
+        color: #ffffff;
+        text-transform: uppercase;
+        transform: translateY(115%);
+        will-change: transform;
+        text-shadow: 0 10px 32px rgba(2, 132, 199, 0.48);
+        line-height: 1.1;
+    }
+    .pg-op-sub-mask {
+        overflow: hidden;
+        margin-top: 6px;
+    }
+    .pg-op-sub {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.26em;
+        color: #bae6fd;
+        transform: translateY(125%);
+        will-change: transform;
+    }
+    .pg-op-counter {
+        position: absolute;
+        right: 30px;
+        bottom: 22px;
+        z-index: 7;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: clamp(42px, 8vw, 82px);
+        font-weight: 900;
+        line-height: 1;
+        color: rgba(255, 255, 255, 0.2);
+        letter-spacing: -0.04em;
+        will-change: opacity;
+    }
+</style>
+
+<script is:inline>
+(function () {
+    const stage = document.getElementById('pg-op-stage');
+    if (!stage) return;
+
+    const b1 = document.getElementById('pg-op-b1');
+    const b2 = document.getElementById('pg-op-b2');
+    const b3 = document.getElementById('pg-op-b3');
+    const b4 = document.getElementById('pg-op-b4');
+    const tc0 = document.getElementById('pg-op-tc0');
+    const tc1 = document.getElementById('pg-op-tc1');
+    const tc2 = document.getElementById('pg-op-tc2');
+    const titleEl = document.getElementById('pg-op-title');
+    const subEl = document.getElementById('pg-op-sub');
+    const counterEl = document.getElementById('pg-op-counter');
+
+    let rafId = 0;
+
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    function expoOut(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
+    function expoInOut(t) {
+        if (t === 0 || t === 1) return t;
+        return t < 0.5 ? Math.pow(2, 20 * t - 10) / 2 : (2 - Math.pow(2, -20 * t + 10)) / 2;
+    }
+    function setDiagSlice(el, inP, outP) {
+        const slant = 22;
+        const x1 = -slant + outP * (100 + slant * 2);
+        const x2 = -slant + inP * (100 + slant * 2);
+        el.style.clipPath = `polygon(${x1}% 0%, ${x2}% 0%, ${x2 - slant}% 100%, ${x1 - slant}% 100%)`;
+    }
+
+    function finishIntro() {
+        cancelAnimationFrame(rafId);
+        stage.classList.add('pg-op-done');
+        stage.style.display = 'none';
+    }
+
+    function playOP() {
+        cancelAnimationFrame(rafId);
+        stage.classList.remove('pg-op-done');
+        stage.style.display = 'block';
+        const t0 = performance.now();
+        const totalDur = 2150;
+
+        function frame(now) {
+            const raw = (now - t0) / totalDur;
+
+            setDiagSlice(b1, 1, expoInOut(clamp01((raw - 0.68) / 0.26)));
+            setDiagSlice(b2, expoOut(clamp01(raw / 0.22)), expoInOut(clamp01((raw - 0.62) / 0.24)));
+            setDiagSlice(b3, expoOut(clamp01((raw - 0.05) / 0.22)), expoInOut(clamp01((raw - 0.56) / 0.22)));
+            setDiagSlice(b4, expoOut(clamp01((raw - 0.08) / 0.16)), expoOut(clamp01((raw - 0.16) / 0.18)));
+
+            const cardIn = expoOut(clamp01((raw - 0.16) / 0.22));
+            const cardOut = expoInOut(clamp01((raw - 0.60) / 0.18));
+            const op = cardIn * (1 - cardOut);
+            const scale = 0.62 + 0.38 * cardIn + cardOut * 0.25;
+            const lift = (1 - cardIn) * 55 - cardOut * 90;
+
+            tc0.style.opacity = String(op);
+            tc0.style.transform = `translate3d(0, ${lift}px, 0) scale(${scale}) rotate(${(1 - cardIn) * -14 + cardOut * 8}deg)`;
+            tc1.style.opacity = String(op * 0.55);
+            tc1.style.transform = `translate3d(${-18 * (1 - cardIn * 0.4)}px, ${lift + 12}px, 0) scale(${scale * 0.94}) rotate(${-10 - cardOut * 12}deg)`;
+            tc2.style.opacity = String(op * 0.3);
+            tc2.style.transform = `translate3d(${18 * (1 - cardIn * 0.4)}px, ${lift + 22}px, 0) scale(${scale * 0.88}) rotate(${11 + cardOut * 12}deg)`;
+
+            const textIn = expoOut(clamp01((raw - 0.20) / 0.18));
+            const textOut = expoInOut(clamp01((raw - 0.58) / 0.16));
+            titleEl.style.transform = `translateY(${(1 - textIn) * 115 - textOut * 120}%)`;
+            subEl.style.transform = `translateY(${(1 - expoOut(clamp01((raw - 0.25) / 0.18))) * 125 - textOut * 130}%)`;
+
+            const countP = expoInOut(clamp01(raw / 0.60));
+            counterEl.textContent = String(Math.round(countP * 100)).padStart(3, '0');
+            counterEl.style.opacity = String(1 - expoInOut(clamp01((raw - 0.60) / 0.14)));
+
+            if (raw < 1) {
+                rafId = requestAnimationFrame(frame);
+            } else {
+                finishIntro();
+            }
+        }
+        rafId = requestAnimationFrame(frame);
+    }
+
+    // Allow clicking to skip gracefully if user is in a hurry
+    stage.addEventListener('click', finishIntro);
+    window.replayPenguinIntro = playOP;
+
+    const params = new URLSearchParams(window.location.search);
+    const forceIntro = params.get('intro') === '1';
+    const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let seen = false;
+    try { seen = sessionStorage.getItem('pg_intro_seen') === '1'; } catch (e) {}
+
+    if ((!forceIntro && seen) || reduced) {
+        stage.classList.add('pg-op-done');
+        stage.style.display = 'none';
+        return;
+    }
+
+    try { sessionStorage.setItem('pg_intro_seen', '1'); } catch (e) {}
+    playOP();
+})();
+</script>
