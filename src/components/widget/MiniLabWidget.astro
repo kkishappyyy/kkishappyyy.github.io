@@ -451,10 +451,150 @@ const style = Astro.props.style;
     const hookSwup = () => {
         if (window.swup && window.swup.hooks) {
             window.swup.hooks.on('visit:start', () => restoreAll(false));
-            window.swup.hooks.on('page:view', () => window.__bindGravityTriggers());
+            window.swup.hooks.on('page:view', () => {
+                window.__bindGravityTriggers();
+                if (typeof window.__initCardFX === 'function') window.__initCardFX();
+            });
         }
     };
     hookSwup();
     document.addEventListener('swup:enable', hookSwup);
+
+    // ===== Card Spotlight Border Glow, Flowing Sheen & Magnetic Pull =====
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        let activeMagCard = null;
+        let activePill = null;
+        let fxRaf = 0;
+        let lastMoveEvt = null;
+
+        function getCards() {
+            return Array.from(document.querySelectorAll('.card-base')).filter(
+                el => !el.closest('#navbar') && !el.hasAttribute('data-pg-clone')
+            );
+        }
+
+        window.__initCardFX = function () {
+            const cards = getCards();
+            cards.forEach(card => {
+                // Inject diagonal sheen layer once per card
+                if (!card.querySelector(':scope > .pg-sheen-bar')) {
+                    const sheen = document.createElement('span');
+                    sheen.className = 'pg-sheen-bar';
+                    sheen.setAttribute('aria-hidden', 'true');
+                    card.appendChild(sheen);
+                }
+                // Release onload-animation after it finishes so inline magnetic transform is never blocked by fill-mode:forwards!
+                if (card.classList.contains('onload-animation')) {
+                    const release = () => {
+                        card.style.opacity = '1';
+                        card.classList.remove('onload-animation');
+                    };
+                    card.addEventListener('animationend', release, { once: true });
+                    setTimeout(release, 1450);
+                }
+                // Trigger a crisp diagonal flowing shimmer each time the cursor enters the card
+                if (card.dataset.sheenBound !== '1') {
+                    card.dataset.sheenBound = '1';
+                    card.addEventListener('pointerenter', () => {
+                        if (physicsOn) return;
+                        card.classList.remove('pg-sheen-go');
+                        void card.offsetWidth;
+                        card.classList.add('pg-sheen-go');
+                    });
+                }
+            });
+
+            // Bind snappy magnetic attraction on small buttons & tag pills
+            const pills = document.querySelectorAll(
+                '#mini-lab-widget a, #mini-lab-widget button, widget-layout[data-id="tags"] a, #navbar a, #navbar button'
+            );
+            pills.forEach(pill => {
+                if (pill.dataset.magPillBound === '1') return;
+                pill.dataset.magPillBound = '1';
+                pill.classList.add('pg-mag-pill');
+                pill.addEventListener('pointermove', (e) => {
+                    if (physicsOn) return;
+                    const r = pill.getBoundingClientRect();
+                    const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+                    const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+                    pill.classList.add('pg-mag-pull');
+                    pill.style.transform = `translate3d(${(dx * 5).toFixed(1)}px, ${(dy * 3.5).toFixed(1)}px, 0)`;
+                    activePill = pill;
+                });
+                pill.addEventListener('pointerleave', () => {
+                    pill.classList.remove('pg-mag-pull');
+                    pill.style.transform = '';
+                    if (activePill === pill) activePill = null;
+                });
+            });
+        };
+
+        function updateCardFX() {
+            fxRaf = 0;
+            if (!lastMoveEvt || physicsOn) return;
+            const cx = lastMoveEvt.clientX, cy = lastMoveEvt.clientY;
+            const cards = getCards();
+            let hoveredCard = null;
+
+            for (const card of cards) {
+                const r = card.getBoundingClientRect();
+                if (r.bottom < -220 || r.top > window.innerHeight + 220) continue;
+
+                const nearX = Math.max(r.left - cx, 0, cx - r.right);
+                const nearY = Math.max(r.top - cy, 0, cy - r.bottom);
+                const edgeDist = Math.hypot(nearX, nearY);
+
+                if (edgeDist < 200) {
+                    card.style.setProperty('--mx', (cx - r.left).toFixed(1) + 'px');
+                    card.style.setProperty('--my', (cy - r.top).toFixed(1) + 'px');
+                    const op = edgeDist === 0 ? 1 : Math.max(0, 1 - edgeDist / 200) * 0.85;
+                    card.style.setProperty('--glow-op', op.toFixed(3));
+                    if (edgeDist === 0) hoveredCard = card;
+                } else {
+                    card.style.setProperty('--glow-op', '0');
+                }
+            }
+
+            if (activeMagCard && activeMagCard !== hoveredCard) {
+                activeMagCard.classList.remove('pg-mag-active');
+                activeMagCard.style.transform = '';
+                activeMagCard = null;
+            }
+
+            // Apply subtle magnetic pull + 3D micro-tilt on compact/medium cards (skip huge full-article body cards > 680px tall so reading stays rock-steady)
+            if (hoveredCard) {
+                const r = hoveredCard.getBoundingClientRect();
+                if (r.height <= 680 && r.width <= 960) {
+                    const nx = Math.max(-1, Math.min(1, ((cx - r.left) / r.width - 0.5) * 2));
+                    const ny = Math.max(-1, Math.min(1, ((cy - r.top) / r.height - 0.5) * 2));
+                    const pullX = nx * 4.2;
+                    const pullY = ny * 3.6;
+                    const rotY = nx * 2.1;
+                    const rotX = -ny * 2.1;
+                    hoveredCard.classList.add('pg-mag-active');
+                    hoveredCard.style.transform =
+                        `perspective(950px) translate3d(${pullX.toFixed(2)}px, ${pullY.toFixed(2)}px, 0) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+                    activeMagCard = hoveredCard;
+                }
+            }
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (physicsOn) return;
+            lastMoveEvt = e;
+            if (!fxRaf) fxRaf = requestAnimationFrame(updateCardFX);
+        }, { passive: true });
+
+        document.addEventListener('pointerleave', () => {
+            if (activeMagCard) {
+                activeMagCard.classList.remove('pg-mag-active');
+                activeMagCard.style.transform = '';
+                activeMagCard = null;
+            }
+            getCards().forEach(c => c.style.setProperty('--glow-op', '0'));
+        });
+
+        window.__initCardFX();
+    }
 })();
 </script>
