@@ -8,21 +8,30 @@ const className = Astro.props.class;
 const style = Astro.props.style;
 ---
 
-<!-- 极简双入口小挂件：傅里叶小入口 + 重力崩塌隐藏彩蛋 -->
-<div class:list={["card-base px-3 py-2.5 flex items-center justify-between gap-2", className]} style={style} id="mini-lab-widget">
+<!-- 极简三入口小挂件：傅里叶画板 + 雪山自习室 + 全站重力崩塌彩蛋 -->
+<div class:list={["card-base px-2.5 py-2.5 flex items-center justify-between gap-1.5", className]} style={style} id="mini-lab-widget">
     <a
         href="/fourier/"
         data-no-swup
-        class="flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 text-xs font-semibold bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] text-[var(--btn-content)] dark:text-white/80 transition"
+        class="flex-1 flex items-center justify-center gap-1 rounded-lg py-1.5 px-1.5 text-xs font-semibold bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] text-[var(--btn-content)] dark:text-white/80 transition whitespace-nowrap"
         title="傅里叶级数画万物"
     >
         <span>🌀</span>
-        <span>傅里叶画板</span>
+        <span>傅里叶</span>
+    </a>
+    <a
+        href="/focus.html"
+        data-no-swup
+        class="flex-1 flex items-center justify-center gap-1 rounded-lg py-1.5 px-1.5 text-xs font-semibold bg-[var(--btn-regular-bg)] hover:bg-[var(--btn-regular-bg-hover)] text-[var(--btn-content)] dark:text-white/80 transition whitespace-nowrap"
+        title="雪山企鹅算法白噪音自习室"
+    >
+        <span>🌌</span>
+        <span>自习室</span>
     </a>
     <button
         type="button"
         id="gravity-egg-trigger"
-        class="flex items-center justify-center gap-1 rounded-lg py-1.5 px-2.5 text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.06] hover:bg-rose-500/15 hover:text-rose-500 text-black/55 dark:text-white/60 transition cursor-pointer"
+        class="flex items-center justify-center gap-1 rounded-lg py-1.5 px-2 text-xs font-semibold bg-black/[0.04] dark:bg-white/[0.06] hover:bg-rose-500/15 hover:text-rose-500 text-black/55 dark:text-white/60 transition cursor-pointer whitespace-nowrap"
         title="千万别点（也可以连点上方企鹅简介 5 次触发）"
     >
         <span>💥</span>
@@ -32,34 +41,35 @@ const style = Astro.props.style;
 
 <script is:inline data-swup-reload-script>
 (function () {
-    if (window.__penguinGravityInstalled) {
+    if (window.__penguinGravityV2Installed) {
         if (typeof window.__bindGravityTriggers === 'function') window.__bindGravityTriggers();
         return;
     }
-    window.__penguinGravityInstalled = true;
+    window.__penguinGravityV2Installed = true;
 
     let physicsOn = false;
     let gravityMode = 'normal';
     let bodies = [];
+    let hiddenOriginals = [];
+    let stageEl = null;
     let rafId = 0;
     let dragged = null;
     let offX = 0, offY = 0, lastX = 0, lastY = 0, pvx = 0, pvy = 0;
     let clickCount = 0, clickTimer = 0, toastTimer = 0;
 
-    // Create floating toast & control dock once on document.body
     function ensureUI() {
         let toast = document.getElementById('pg-grav-toast');
         if (!toast) {
             toast = document.createElement('div');
             toast.id = 'pg-grav-toast';
-            toast.style.cssText = 'position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-90px);z-index:100000;background:rgba(15,23,42,0.92);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,0.28);transition:transform 0.26s cubic-bezier(.22,1.2,.36,1);pointer-events:none;backdrop-filter:blur(10px);';
+            toast.style.cssText = 'position:fixed;top:22px;left:50%;transform:translateX(-50%) translateY(-90px);z-index:100002;background:rgba(15,23,42,0.92);color:#fff;padding:9px 18px;border-radius:999px;font-size:13px;font-weight:600;box-shadow:0 10px 28px rgba(0,0,0,0.28);transition:transform 0.26s cubic-bezier(.22,1.2,.36,1);pointer-events:none;backdrop-filter:blur(10px);';
             document.body.appendChild(toast);
         }
         let dock = document.getElementById('pg-grav-dock');
         if (!dock) {
             dock = document.createElement('div');
             dock.id = 'pg-grav-dock';
-            dock.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:100000;display:none;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.9);color:#f8fafc;padding:9px 12px;border-radius:15px;box-shadow:0 12px 32px rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(12px);';
+            dock.style.cssText = 'position:fixed;bottom:18px;right:18px;z-index:100002;display:none;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(15,23,42,0.9);color:#f8fafc;padding:9px 12px;border-radius:15px;box-shadow:0 12px 32px rgba(0,0,0,0.34);border:1px solid rgba(255,255,255,0.14);backdrop-filter:blur(12px);';
             dock.innerHTML =
                 '<button type="button" data-act="zero" style="border:none;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,0.12);color:#e2e8f0;">🪐 失重</button>' +
                 '<button type="button" data-act="quake" style="border:none;border-radius:9px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;background:rgba(255,255,255,0.12);color:#e2e8f0;">🌋 地震</button>' +
@@ -78,7 +88,7 @@ const style = Astro.props.style;
                     const antiBtn = dock.querySelector('[data-act="anti"]');
                     if (antiBtn) { antiBtn.style.background = 'rgba(255,255,255,0.12)'; antiBtn.style.color = '#e2e8f0'; }
                     if (gravityMode === 'zero') {
-                        bodies.forEach(b => { b.vx += (Math.random() - 0.5) * 6; b.vy -= Math.random() * 5 + 2; b.va += (Math.random() - 0.5) * 0.08; });
+                        bodies.forEach(b => { b.vx += (Math.random() - 0.5) * 8; b.vy -= Math.random() * 7 + 2; b.va += (Math.random() - 0.5) * 0.1; });
                         showToast('🪐 进入失重太空模式！');
                     } else showToast('🌍 恢复地球重力！');
                 } else if (act === 'anti') {
@@ -89,7 +99,7 @@ const style = Astro.props.style;
                     if (zeroBtn) { zeroBtn.style.background = 'rgba(255,255,255,0.12)'; zeroBtn.style.color = '#e2e8f0'; }
                     showToast(gravityMode === 'anti' ? '🚀 反重力启动，全员升天！' : '🌍 恢复地球重力！');
                 } else if (act === 'quake') {
-                    bodies.forEach(b => { b.vx += (Math.random() - 0.5) * 26; b.vy -= Math.random() * 19 + 7; b.va += (Math.random() - 0.5) * 0.25; });
+                    bodies.forEach(b => { b.vx += (Math.random() - 0.5) * 30; b.vy -= Math.random() * 22 + 9; b.va += (Math.random() - 0.5) * 0.28; });
                     showToast('🌋 8 级大地震！');
                 } else if (act === 'restore') {
                     restoreAll(true);
@@ -111,23 +121,33 @@ const style = Astro.props.style;
 
     function collectTargets() {
         const raw = [];
-        // Navbar buttons & links
+        // 1. Navbar items (links + theme/search icon buttons)
         document.querySelectorAll('#navbar a, #navbar button').forEach(el => raw.push(el));
-        // Sidebar cards & Main cards (visible in or near viewport)
-        document.querySelectorAll('#sidebar .card-base, #swup-container .card-base, #swup-container article').forEach(el => raw.push(el));
+        // 2. Sidebar widgets: break Tags card into individual falling pills for maximum fun, keep other cards whole!
+        document.querySelectorAll('#sidebar .card-base').forEach(card => {
+            if (card.id === 'tags') {
+                card.querySelectorAll('a').forEach(tag => raw.push(tag));
+            } else {
+                raw.push(card);
+            }
+        });
+        // 3. Main column cards / post cards currently visible in viewport
+        document.querySelectorAll('#swup-container .card-base').forEach(el => raw.push(el));
 
-        // Deduplicate & prevent nested ancestors/descendants from both becoming physics bodies
-        const unique = [];
+        const W = window.innerWidth, H = window.innerHeight;
+        const visible = [];
         for (const el of raw) {
-            if (!el || unique.includes(el)) continue;
+            if (!el || visible.includes(el)) continue;
             const r = el.getBoundingClientRect();
-            if (r.width < 24 || r.height < 20) continue;
-            if (r.bottom < -120 || r.top > window.innerHeight + 350) continue;
-            unique.push(el);
+            if (r.width < 22 || r.height < 18) continue;
+            // Only pick elements that intersect the visible screen (so off-screen tall lists don't jam the floor)
+            if (r.bottom < 0 || r.top > H || r.right < 0 || r.left > W) continue;
+            // Skip oversized single container taller than 85% of viewport if it contains smaller cards
+            if (r.height > H * 0.88 && el.querySelector('.card-base')) continue;
+            visible.push(el);
         }
-        // Keep innermost? No, for cards keep outer cards and skip anything contained inside an already-picked card
-        const finalEls = unique.filter(el => !unique.some(other => other !== el && other.contains(el)));
-        return finalEls.slice(0, 26);
+        // Prevent picking both parent and child
+        return visible.filter(el => !visible.some(other => other !== el && other.contains(el))).slice(0, 34);
     }
 
     function startCollapse() {
@@ -143,44 +163,75 @@ const style = Astro.props.style;
             b.style.background = 'rgba(255,255,255,0.12)'; b.style.color = '#e2e8f0';
         });
 
+        // Create a dedicated fixed stage directly on document.body (completely free of Fuwari ancestor transforms & onload-animation overrides!)
+        stageEl = document.createElement('div');
+        stageEl.id = 'pg-grav-stage';
+        stageEl.style.cssText = 'position:fixed;inset:0;z-index:99990;pointer-events:none;overflow:hidden;';
+        document.body.appendChild(stageEl);
+
+        // Measure all rects FIRST before hiding originals
         const rects = targets.map(el => el.getBoundingClientRect());
-        document.documentElement.style.overflow = 'hidden';
+        hiddenOriginals = [];
+        bodies = [];
 
-        bodies = targets.map((el, i) => {
+        targets.forEach((origEl, i) => {
             const r = rects[i];
-            const prevStyle = el.getAttribute('style') || '';
-            const ph = document.createElement('div');
-            ph.style.width = r.width + 'px';
-            ph.style.height = r.height + 'px';
-            ph.style.display = getComputedStyle(el).display === 'inline-flex' || getComputedStyle(el).display === 'inline-block' ? 'inline-block' : 'block';
-            ph.style.visibility = 'hidden';
-            el.parentNode.insertBefore(ph, el);
+            const cs = getComputedStyle(origEl);
+            const clone = origEl.cloneNode(true);
 
-            el.style.position = 'fixed';
-            el.style.left = '0px';
-            el.style.top = '0px';
-            el.style.width = r.width + 'px';
-            el.style.height = r.height + 'px';
-            el.style.margin = '0';
-            el.style.zIndex = String(9000 + i);
-            el.style.cursor = 'grab';
-            el.style.userSelect = 'none';
-            el.style.willChange = 'transform';
-            el.dataset.pgPhys = '1';
+            // Strip any Fuwari CSS animations (onload-animation uses fill-mode:forwards which overrides inline transform!)
+            clone.removeAttribute('id');
+            clone.classList.remove('onload-animation');
+            clone.querySelectorAll('.onload-animation').forEach(c => c.classList.remove('onload-animation'));
 
-            return {
-                el, ph, prevStyle,
+            // Freeze exact visual size & appearance on the detached clone
+            clone.style.position = 'fixed';
+            clone.style.left = '0px';
+            clone.style.top = '0px';
+            clone.style.width = r.width + 'px';
+            clone.style.height = r.height + 'px';
+            clone.style.margin = '0';
+            clone.style.animation = 'none';
+            clone.style.transition = 'none';
+            clone.style.opacity = '1';
+            clone.style.pointerEvents = 'auto';
+            clone.style.cursor = 'grab';
+            clone.style.userSelect = 'none';
+            clone.style.touchAction = 'none';
+            clone.style.willChange = 'transform';
+            clone.style.zIndex = String(100 + i);
+            clone.style.boxSizing = 'border-box';
+            // Give bare transparent navbar links a soft pill chip feel when flying so they look neat
+            if (cs.backgroundColor === 'rgba(0, 0, 0, 0)' || cs.backgroundColor === 'transparent') {
+                clone.style.background = 'var(--card-bg, #ffffff)';
+                clone.style.boxShadow = '0 4px 14px rgba(15,23,42,0.12)';
+                clone.style.borderRadius = '10px';
+            } else {
+                clone.style.boxShadow = '0 10px 28px rgba(15,23,42,0.14)';
+            }
+            clone.dataset.pgClone = String(i);
+            stageEl.appendChild(clone);
+
+            // Hide original smoothly in place (preserving page height & layout 100%)
+            hiddenOriginals.push({ el: origEl, prevVis: origEl.style.visibility });
+            origEl.style.visibility = 'hidden';
+
+            // Clamp huge tall cards visually? Keep real size, compute mass nicely
+            const area = Math.max(900, r.width * r.height);
+            bodies.push({
+                el: clone,
                 origX: r.left, origY: r.top,
                 x: r.left, y: r.top, w: r.width, h: r.height,
-                vx: (Math.random() - 0.5) * 9,
-                vy: -(Math.random() * 4 + 1),
+                vx: (Math.random() - 0.5) * 10,
+                vy: -(Math.random() * 4.5 + 1.2),
                 angle: 0,
-                va: (Math.random() - 0.5) * 0.12,
-                mass: Math.sqrt(Math.max(1200, r.width * r.height)) * 0.08
-            };
+                va: (Math.random() - 0.5) * 0.14,
+                mass: Math.sqrt(area) * 0.08
+            });
         });
 
-        showToast('💥 引力场失控！按住任意卡片甩飞它吧！', 3200);
+        document.documentElement.style.overflow = 'hidden';
+        showToast('💥 网站塌了！按住任意卡片拖拽甩飞它吧！', 3200);
 
         let lastTime = performance.now();
         function step(now) {
@@ -188,7 +239,7 @@ const style = Astro.props.style;
             const dt = Math.min((now - lastTime) / 16.67, 2.0);
             lastTime = now;
             const W = window.innerWidth, H = window.innerHeight;
-            const g = gravityMode === 'zero' ? 0 : (gravityMode === 'anti' ? -0.45 : 0.68);
+            const g = gravityMode === 'zero' ? 0 : (gravityMode === 'anti' ? -0.48 : 0.72);
             const drag = gravityMode === 'zero' ? 0.996 : 0.992;
 
             for (const b of bodies) {
@@ -201,24 +252,27 @@ const style = Astro.props.style;
                 b.y += b.vy * dt;
                 b.angle += b.va * dt;
 
+                const bounce = 0.58;
                 if (b.y + b.h > H) {
                     b.y = H - b.h;
-                    if (Math.abs(b.vy) > 1.2) { b.vy = -b.vy * 0.56; b.va += b.vx * 0.004; }
-                    else { b.vy = 0; b.va *= 0.85; }
-                    b.vx *= 0.92; b.angle *= 0.97;
+                    if (Math.abs(b.vy) > 1.2) { b.vy = -b.vy * bounce; b.va += b.vx * 0.004; }
+                    else { b.vy = 0; b.va *= 0.84; }
+                    b.vx *= 0.92;
+                    b.angle *= 0.97;
                 }
-                if (b.y < 0) { b.y = 0; b.vy = -b.vy * 0.56; }
-                if (b.x < 0) { b.x = 0; b.vx = -b.vx * 0.56; }
-                if (b.x + b.w > W) { b.x = W - b.w; b.vx = -b.vx * 0.56; }
+                if (b.y < 0) { b.y = 0; b.vy = -b.vy * bounce; }
+                if (b.x < 0) { b.x = 0; b.vx = -b.vx * bounce; }
+                if (b.x + b.w > W) { b.x = W - b.w; b.vx = -b.vx * bounce; }
             }
 
+            // Pairwise impulse collisions so cards stack & smash cleanly!
             for (let i = 0; i < bodies.length; i++) {
                 for (let j = i + 1; j < bodies.length; j++) {
                     const a = bodies[i], b = bodies[j];
                     const dx = (b.x + b.w / 2) - (a.x + a.w / 2);
                     const dy = (b.y + b.h / 2) - (a.y + a.h / 2);
-                    const ox = (a.w + b.w) * 0.45 - Math.abs(dx);
-                    const oy = (a.h + b.h) * 0.45 - Math.abs(dy);
+                    const ox = (a.w + b.w) * 0.46 - Math.abs(dx);
+                    const oy = (a.h + b.h) * 0.46 - Math.abs(dy);
                     if (ox > 0 && oy > 0) {
                         const tm = a.mass + b.mass, rA = b.mass / tm, rB = a.mass / tm;
                         if (ox < oy) {
@@ -227,8 +281,9 @@ const style = Astro.props.style;
                             if (b !== dragged) b.x += s * ox * 0.55 * rB;
                             const rv = b.vx - a.vx;
                             if (rv * s < 0) {
-                                if (a !== dragged) a.vx += 1.4 * rv * rA;
-                                if (b !== dragged) b.vx -= 1.4 * rv * rB;
+                                const imp = -1.45 * rv;
+                                if (a !== dragged) a.vx -= imp * rA;
+                                if (b !== dragged) b.vx += imp * rB;
                             }
                         } else {
                             const s = dy >= 0 ? 1 : -1;
@@ -236,8 +291,9 @@ const style = Astro.props.style;
                             if (b !== dragged) b.y += s * oy * 0.55 * rB;
                             const rv = b.vy - a.vy;
                             if (rv * s < 0) {
-                                if (a !== dragged) a.vy += 1.3 * rv * rA;
-                                if (b !== dragged) b.vy -= 1.3 * rv * rB;
+                                const imp = -1.35 * rv;
+                                if (a !== dragged) { a.vy -= imp * rA; a.va += (Math.random() - 0.5) * 0.02; }
+                                if (b !== dragged) { b.vy += imp * rB; b.va += (Math.random() - 0.5) * 0.02; }
                             }
                         }
                     }
@@ -253,7 +309,7 @@ const style = Astro.props.style;
     }
 
     function restoreAll(animate) {
-        if (!physicsOn && !bodies.length) return;
+        if (!physicsOn && !stageEl) return;
         physicsOn = false;
         cancelAnimationFrame(rafId);
         dragged = null;
@@ -261,23 +317,21 @@ const style = Astro.props.style;
         if (dock) dock.style.display = 'none';
 
         const cleanup = () => {
-            bodies.forEach(b => {
-                b.el.removeAttribute('data-pg-phys');
-                if (b.prevStyle) b.el.setAttribute('style', b.prevStyle);
-                else b.el.removeAttribute('style');
-                if (b.ph && b.ph.parentNode) b.ph.remove();
-            });
+            if (stageEl && stageEl.parentNode) stageEl.remove();
+            stageEl = null;
+            hiddenOriginals.forEach(({ el, prevVis }) => { el.style.visibility = prevVis; });
+            hiddenOriginals = [];
             bodies = [];
             document.documentElement.style.overflow = '';
         };
 
-        if (animate) {
-            showToast('✨ 时光倒流，网站完美复原！');
+        if (animate && bodies.length) {
+            showToast('✨ 时光倒流，排版完美复原！');
             bodies.forEach(b => {
-                b.el.style.transition = 'transform 0.6s cubic-bezier(0.22, 1.15, 0.36, 1)';
+                b.el.style.transition = 'transform 0.62s cubic-bezier(0.22, 1.15, 0.36, 1)';
                 b.el.style.transform = `translate3d(${b.origX}px, ${b.origY}px, 0) rotate(0rad)`;
             });
-            setTimeout(cleanup, 620);
+            setTimeout(cleanup, 640);
         } else {
             cleanup();
         }
@@ -286,13 +340,13 @@ const style = Astro.props.style;
     window.addEventListener('pointerdown', (e) => {
         if (!physicsOn) return;
         if (e.target.closest('#pg-grav-dock')) return;
-        const hit = e.target.closest('[data-pg-phys="1"]');
+        const hit = e.target.closest('[data-pg-clone]');
         if (!hit) return;
         e.preventDefault();
-        const b = bodies.find(item => item.el === hit);
+        const b = bodies[Number(hit.dataset.pgClone)];
         if (!b) return;
         dragged = b;
-        b.el.style.zIndex = '99990';
+        b.el.style.zIndex = '9999';
         b.el.style.cursor = 'grabbing';
         offX = e.clientX - b.x; offY = e.clientY - b.y;
         lastX = e.clientX; lastY = e.clientY;
@@ -308,19 +362,18 @@ const style = Astro.props.style;
 
     function dropDrag() {
         if (!dragged) return;
-        dragged.vx = Math.max(-34, Math.min(34, pvx));
-        dragged.vy = Math.max(-34, Math.min(34, pvy));
-        dragged.va = Math.max(-0.24, Math.min(0.24, pvx * 0.01));
-        dragged.el.style.zIndex = '9200';
+        dragged.vx = Math.max(-36, Math.min(36, pvx));
+        dragged.vy = Math.max(-36, Math.min(36, pvy));
+        dragged.va = Math.max(-0.26, Math.min(0.26, pvx * 0.01));
+        dragged.el.style.zIndex = '500';
         dragged.el.style.cursor = 'grab';
         dragged = null;
     }
     window.addEventListener('pointerup', dropDrag);
     window.addEventListener('pointercancel', dropDrag);
 
-    // Prevent accidental link navigation while physics mode is active
     window.addEventListener('click', (e) => {
-        if (physicsOn && e.target.closest('[data-pg-phys="1"]')) {
+        if (physicsOn && e.target.closest('#pg-grav-stage')) {
             e.preventDefault();
             e.stopPropagation();
         }
@@ -339,7 +392,6 @@ const style = Astro.props.style;
             btn.dataset.bound = '1';
             btn.addEventListener('click', () => startCollapse());
         }
-        // Hidden 5-click trigger on the non-link bio text in sidebar Profile card
         const profileCard = document.querySelector('#sidebar .card-base');
         if (profileCard && profileCard.dataset.eggBound !== '1') {
             profileCard.dataset.eggBound = '1';
